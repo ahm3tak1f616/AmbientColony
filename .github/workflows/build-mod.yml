@@ -30,7 +30,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: node .github/scripts/release-metadata.mjs
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
