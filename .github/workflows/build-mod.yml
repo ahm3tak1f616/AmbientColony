@@ -42,6 +42,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.metadata.outputs.artifact-name }}
-          path: build/libs/ambientcolony-${{ steps.metadata.outputs.mod-version }}.jar
+          path: build/libs/ambientcolony-${{ steps.metadata.outputs.mod-version }}-1.21.1-neoforge.jar
           if-no-files-found: error
           retention-days: 14

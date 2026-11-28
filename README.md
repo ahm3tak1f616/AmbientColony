@@ -37,12 +37,15 @@ Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <co
 
 ## Install
 
-| Minecraft | Loader | Java | File |
-| --- | --- | --- | --- |
-| **1.21.1** | NeoForge 21.1.268+ | 21 | `ambientcolony-1.0.0.jar` |
+Choose the jar that matches **both** your Minecraft version and loader:
+
+| Minecraft | Loader | Java | File ending | Status |
+| --- | --- | --- | --- | --- |
+| **1.21.1** | NeoForge 21.1.268+ | 21 | `-1.21.1-neoforge.jar` | Available |
+| **1.20.1** | Forge | 17 | `-1.20.1-forge.jar` | Planned |
 
 1. Install **NeoForge 21.1.268+** and **MineColonies** for Minecraft 1.21.1.
-2. Drop `ambientcolony-1.0.0.jar` into your client's `mods/` folder.
+2. Drop the matching JAR (e.g., `ambientcolony-1.0.0-1.21.1-neoforge.jar`) into your client's `mods/` folder.
 3. Launch the game and walk through your colony.
 
 **Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, NeoForge cleanly skips loading it with zero server impact.
@@ -103,7 +106,7 @@ To replace sounds via a resource pack, override entries under `assets/ambientcol
 
 ## Help and support
 
-[**Report a bug**](https://github.com/ahm3tak1f616/AmbientColony/issues) with your Minecraft, NeoForge, MineColonies, and AmbientColony versions, reproduction steps, and a `latest.log` or `/ambientcolony status` output.
+[**Report a bug**](https://github.com/ahm3tak1f616/AmbientColony/issues) with your Minecraft, loader, MineColonies, and AmbientColony versions, reproduction steps, and a `latest.log` or `/ambientcolony status` output.
 
 [Changelog](CHANGELOG.md) · [Sound Attributions](SOUNDS_LICENSE.md) · [Support development on Patreon](https://www.patreon.com/ahmetakif616)
 
@@ -131,4 +134,4 @@ cd AmbientColony
 ./gradlew build --console=plain
 ```
 
-The production JAR is output to `build/libs/ambientcolony-1.0.0.jar`.
+The production JAR is output to `build/libs/ambientcolony-1.0.0-1.21.1-neoforge.jar`.

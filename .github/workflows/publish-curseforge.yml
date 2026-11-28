@@ -35,7 +35,7 @@ jobs:
         with:
           curseforge-id: ${{ secrets.CURSEFORGE_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/ambientcolony-${{ inputs.mod-version }}.jar
+          files: build/libs/ambientcolony-${{ inputs.mod-version }}-1.21.1-neoforge.jar
           name: v${{ inputs.mod-version }} (NeoForge 1.21.1)
           version: ${{ inputs.mod-version }}
           version-type: ${{ inputs.release-type }}
