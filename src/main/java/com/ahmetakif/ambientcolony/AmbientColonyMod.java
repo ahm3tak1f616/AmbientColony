@@ -2,6 +2,7 @@ package com.ahmetakif.ambientcolony;
 
 import com.ahmetakif.ambientcolony.audio.AudioDirector;
 import com.ahmetakif.ambientcolony.audio.MinecraftSoundPlaybackBridge;
+import com.ahmetakif.ambientcolony.client.gui.AmbientColonyConfigScreen;
 import com.ahmetakif.ambientcolony.config.AmbientColonyConfig;
 import com.ahmetakif.ambientcolony.debug.AmbientColonyCommands;
 import com.ahmetakif.ambientcolony.debug.AmbientColonyDebugHud;
@@ -17,7 +18,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -34,13 +34,17 @@ public class AmbientColonyMod {
 
     public AmbientColonyMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, AmbientColonyConfig.SPEC);
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        modEventBus.addListener(AmbientColonyMod::onConfigReloading);
 
         ModSounds.register(modEventBus);
 
         BuildingProfileRegistry profileRegistry = new BuildingProfileRegistry();
         profileRegistry.registerDefaults();
+
+        modContainer.registerExtensionPoint(
+                IConfigScreenFactory.class,
+                (container, parent) -> new AmbientColonyConfigScreen(parent, profileRegistry)
+        );
+        modEventBus.addListener(AmbientColonyMod::onConfigReloading);
 
         audioDirector = new AudioDirector(
                 profileRegistry,
