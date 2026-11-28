@@ -134,4 +134,4 @@ cd AmbientColony
 ./gradlew build --console=plain
 ```
 
-The production JAR is output to `build/libs/ambientcolony-1.0.0-1.21.1-neoforge.jar`.
+The production JAR is output to `build/libs/`.
