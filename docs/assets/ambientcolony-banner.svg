@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480" role="img" aria-labelledby="title desc">
+<title id="title">AmbientColony — Colonies that sound alive</title>
+<desc id="desc">Warm-lit timber-framed colony workshops radiate gentle acoustic waves across a twilight island on a deep indigo-blue background.</desc>
+<defs>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#0b1026"/>
+  <stop offset=".6" stop-color="#151f46"/>
+  <stop offset="1" stop-color="#27396e"/>
+</linearGradient>
+<linearGradient id="meadow" x1="0" y1="0" x2="0.8" y2="1">
+  <stop stop-color="#4e7884"/>
+  <stop offset="1" stop-color="#2c4c5d"/>
+</linearGradient>
+<linearGradient id="cobble" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#899bc4"/>
+  <stop offset="1" stop-color="#5d6f99"/>
+</linearGradient>
+<radialGradient id="air">
+  <stop stop-color="#7c98eb" stop-opacity=".22"/>
+  <stop offset="1" stop-color="#7c98eb" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="hearthGlow">
+  <stop stop-color="#f2c464" stop-opacity=".22"/>
+  <stop offset="1" stop-color="#f2c464" stop-opacity="0"/>
+</radialGradient>
+<pattern id="grassDetail" width="52" height="36" patternUnits="userSpaceOnUse">
+  <path d="M4 9h10v3H4zm28 17h8v3h-8z" fill="#7fa8b2" opacity=".4"/>
+  <path d="M33 6h8v3h-8zM13 28h7v3h-7z" fill="#1b3545" opacity=".5"/>
+</pattern>
+<clipPath id="islandClip">
+  <path d="M0 180 330 28 640 180 310 344Z"/>
+</clipPath>
+<clipPath id="bannerClip">
+  <rect width="1600" height="480" rx="24"/>
+</clipPath>
+</defs>
+
+<g clip-path="url(#bannerClip)">
+<rect width="1600" height="480" fill="url(#night)"/>
+<ellipse cx="1180" cy="200" rx="570" ry="400" fill="url(#air)"/>
+<g stroke="#9fb4f0" stroke-opacity=".05" fill="none">
+  <path d="m790 0 810 375M790 85l810 375M900 0 700 325M1100 0 500 235M720 0l880 410"/>
+</g>
+
+<g font-family="Segoe UI, Arial, sans-serif">
+  <text x="64" y="78" fill="#9db4ec" font-size="18" font-weight="700" letter-spacing="4">AMBIENTCOLONY</text>
+  <text x="60" y="169" fill="#eef2ff" font-size="76" font-weight="600" letter-spacing="-2">Colonies that</text>
+  <text x="60" y="251" fill="#eef2ff" font-size="76" font-weight="600" letter-spacing="-2">sound alive.</text>
+  <text x="64" y="311" fill="#b7c6eb" font-size="22">Workshops craft. Taverns hum. Bells mark the day.</text>
+  <rect x="64" y="356" width="48" height="4" rx="2" fill="#e5ba68"/>
+  <text x="64" y="409" fill="#8196cb" font-size="16" font-weight="600" letter-spacing="1.5">MINECRAFT · NEOFORGE · CLIENT-SIDE</text>
+</g>
+
+<ellipse cx="1190" cy="424" rx="276" ry="21" fill="#050817" opacity=".44"/>
+
+<g transform="translate(875 50)">
+  <!-- Isometric base island (same silhouette as Safepaths) -->
+  <path d="M0 180 330 28 640 180 310 344v32L0 212Z" fill="#4f485b"/>
+  <path d="m310 344 330-164v32L310 376Z" fill="#322d3e"/>
+  <path d="M0 180 310 344v9L0 189Z" fill="#7796ad" opacity=".42"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#meadow)"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#grassDetail)" opacity=".35"/>
+
+  <!-- Merged cobblestone paths (all borders under all fills so Y-junction has zero seam) -->
+  <g clip-path="url(#islandClip)">
+    <g fill="none" stroke="#3c4969" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M178 196C236 226 292 238 338 214S422 192 468 202" stroke-width="33"/>
+      <path d="M322 222C296 260 258 292 228 326" stroke-width="31"/>
+    </g>
+    <g fill="none" stroke="url(#cobble)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M178 196C236 226 292 238 338 214S422 192 468 202" stroke-width="24"/>
+      <path d="M322 222C296 260 258 292 228 326" stroke-width="22"/>
+    </g>
+    <path d="m204 210 12 5m38 14 13 3m110-26 13-4m38-6 12 2m-122 44-9 9m-24 25-9 10m-22 23-8 9" stroke="#425073" stroke-width="3.5" stroke-linecap="round" opacity=".42"/>
+    <ellipse cx="330" cy="184" rx="135" ry="66" fill="url(#hearthGlow)"/>
+    <!-- Directional ground cast shadows behind-right of each building -->
+    <polygon points="146,164 176,149 190,156 160,171" fill="#172736" opacity=".2"/>
+    <polygon points="330,178 386,151 412,163 356,190" fill="#172736" opacity=".26"/>
+    <polygon points="498,176 534,158 552,167 516,185" fill="#172736" opacity=".22"/>
+  </g>
+
+  <!-- Subtle acoustic soundwave arcs well inside top canvas headroom -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M250 100C234 76 240 48 264 34" stroke="#92b6ff" stroke-width="5" opacity=".48"/>
+    <path d="M230 108C209 75 218 36 250 18" stroke="#92b6ff" stroke-width="4.5" opacity=".26"/>
+    <path d="M406 88C426 64 434 36 420 12" stroke="#f2c464" stroke-width="5" opacity=".55"/>
+    <path d="M428 96C454 64 464 28 446 -4" stroke="#92b6ff" stroke-width="4.5" opacity=".28"/>
+  </g>
+
+  <!-- Left cottage (seated cleanly on open grass pad beside path end) -->
+  <g transform="translate(146 164) scale(0.45)" opacity="0.82">
+    <path d="M0 0-70-34v-70L0-70Z" fill="#adbce3"/>
+    <path d="M0 0 70-34v-70L0-70Z" fill="#7e91c4"/>
+    <path d="M0-70 70-104 35-135Z" fill="#9eb0db"/>
+    <path d="M-35-169 35-135 75-101 5-135Z" fill="#4663ad"/>
+    <path d="M-75-101-35-169 35-135 0-64Z" fill="#2e4480" stroke="#7694de" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-35-169 35-135" stroke="#8fb0ff" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+    <path d="M-70-34 0 0 70-34M-70-104 0-70 70-104M0 0V-70M-70-34V-104M70-34V-104M-36-17.5V-87.5M36-17.5V-87.5" fill="none" stroke="#222e52" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-27-55.5-9-46.7v22L-27-33.5ZM9-46.7 27-55.5v22L9-24.7Z" fill="#f2c464" opacity=".92"/>
+    <path d="M46-56.3 62-64.1v34L46-22.3Z" fill="#1e2a4a"/>
+  </g>
+
+  <!-- Main colony workshop / Town Hall centerpiece -->
+  <g transform="translate(330 178) scale(0.72)">
+    <path d="M0 0-70-34v-70L0-70Z" fill="#cdd7f2"/>
+    <path d="M0 0 70-34v-70L0-70Z" fill="#95a7d4"/>
+    <path d="M0-70 70-104 35-135Z" fill="#b7c6eb"/>
+    <path d="M-24-156v-20l14-7v20Z" fill="#5e72a3"/>
+    <path d="M-10-163l14 7v-20l-14-7Z" fill="#3a4c7a"/>
+    <path d="M-24-176l14-7 14 7-14 7Z" fill="#899ed1"/>
+    <path d="M-35-169 35-135 75-101 5-135Z" fill="#4663ad"/>
+    <path d="M-75-101-35-169 35-135 0-64Z" fill="#2e4480" stroke="#7694de" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-35-169 35-135" stroke="#8fb0ff" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+    <path d="M-70-34 0 0 70-34M-70-104 0-70 70-104M0 0V-70M-70-34V-104M70-34V-104M-36-17.5V-87.5M36-17.5V-87.5" fill="none" stroke="#233054" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M-61-72-45-64.2v22L-61-50ZM-27-55.5-9-46.7v22L-27-33.5ZM9-46.7 27-55.5v22L9-24.7Z" fill="#f2c464"/>
+    <path d="M46-56.3 62-64.1v34L46-22.3Z" fill="#212d4f"/>
+    <circle cx="50.5" cy="-38" r="1.8" fill="#f2c464"/>
+  </g>
+
+  <!-- Right secondary workshop hut -->
+  <g transform="translate(498 176) scale(0.52)" opacity="0.9">
+    <path d="M0 0-70-34v-70L0-70Z" fill="#bcc9eb"/>
+    <path d="M0 0 70-34v-70L0-70Z" fill="#889ac9"/>
+    <path d="M0-70 70-104 35-135Z" fill="#a8b8e3"/>
+    <path d="M-35-169 35-135 75-101 5-135Z" fill="#4663ad"/>
+    <path d="M-75-101-35-169 35-135 0-64Z" fill="#2e4480" stroke="#7694de" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-35-169 35-135" stroke="#8fb0ff" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+    <path d="M-70-34 0 0 70-34M-70-104 0-70 70-104M0 0V-70M-70-34V-104M70-34V-104M-36-17.5V-87.5M36-17.5V-87.5" fill="none" stroke="#222e52" stroke-width="5.8" stroke-linejoin="round"/>
+    <path d="M-27-55.5-9-46.7v22L-27-33.5ZM9-46.7 27-55.5v22L9-24.7Z" fill="#f2c464" opacity=".95"/>
+    <path d="M46-56.3 62-64.1v34L46-22.3Z" fill="#202b4c"/>
+  </g>
+
+  <!-- Grass tufts & glowing dots positioned safely away from building walls -->
+  <g fill="#73a1aa" opacity=".78">
+    <path d="m74 188 5-14 4 13 7-6-4 12Zm496-14 5-14 4 13 7-6-4 12ZM376 296l5-14 4 13 7-6-4 12ZM242 108l5-14 4 13 7-6-4 12Z"/>
+  </g>
+  <g fill="#efc874" opacity=".88">
+    <rect x="116" y="224" width="5" height="5"/>
+    <rect x="462" y="228" width="5" height="5"/>
+    <rect x="404" y="264" width="4" height="4"/>
+  </g>
+</g>
+
+<rect x=".5" y=".5" width="1599" height="479" rx="23.5" fill="none" stroke="#a6baf5" stroke-opacity=".12"/>
+</g>
+</svg>

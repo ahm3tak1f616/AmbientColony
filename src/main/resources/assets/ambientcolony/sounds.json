@@ -1,0 +1,395 @@
+{
+  "civic/parchment_rustle": {
+    "subtitle": "subtitles.ambientcolony.civic.parchment_rustle",
+    "sounds": [
+      { "name": "ambientcolony:civic/parchment_rustle_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/parchment_rustle_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/quill_write": {
+    "subtitle": "subtitles.ambientcolony.civic.quill_write",
+    "sounds": [
+      { "name": "ambientcolony:civic/quill_write_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/quill_write_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/wood_creak": {
+    "subtitle": "subtitles.ambientcolony.civic.wood_creak",
+    "sounds": [
+      { "name": "ambientcolony:civic/wood_creak_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/wood_creak_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/page_turn": {
+    "subtitle": "subtitles.ambientcolony.civic.page_turn",
+    "sounds": [
+      { "name": "ambientcolony:civic/page_turn_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/page_turn_2", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/page_turn_3", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/school_murmur": {
+    "subtitle": "subtitles.ambientcolony.civic.school_murmur",
+    "sounds": [
+      { "name": "ambientcolony:civic/school_murmur_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:civic/school_murmur_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "civic/glass_vial": {
+    "subtitle": "subtitles.ambientcolony.civic.glass_vial",
+    "sounds": [
+      { "name": "ambientcolony:civic/glass_vial_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/glass_vial_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/mortar_pestle": {
+    "subtitle": "subtitles.ambientcolony.civic.mortar_pestle",
+    "sounds": [
+      { "name": "ambientcolony:civic/mortar_pestle_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:civic/mortar_pestle_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "civic/grave_shovel": {
+    "subtitle": "subtitles.ambientcolony.civic.grave_shovel",
+    "sounds": [
+      { "name": "ambientcolony:civic/grave_shovel_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:civic/grave_shovel_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "civic/iron_gate_creak": {
+    "subtitle": "subtitles.ambientcolony.civic.iron_gate_creak",
+    "sounds": [
+      { "name": "ambientcolony:civic/iron_gate_creak_1", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "civic/mystical_chime": {
+    "subtitle": "subtitles.ambientcolony.civic.mystical_chime",
+    "sounds": [
+      { "name": "ambientcolony:civic/mystical_chime_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:civic/mystical_chime_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/hearth_crackle": {
+    "subtitle": "subtitles.ambientcolony.social.hearth_crackle",
+    "sounds": [
+      { "name": "ambientcolony:social/hearth_crackle_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:social/hearth_crackle_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/mug_clink": {
+    "subtitle": "subtitles.ambientcolony.social.mug_clink",
+    "sounds": [
+      { "name": "ambientcolony:social/mug_clink_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:social/mug_clink_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/tavern_murmur_soft": {
+    "subtitle": "subtitles.ambientcolony.social.tavern_murmur_soft",
+    "sounds": [
+      { "name": "ambientcolony:social/tavern_murmur_soft_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:social/tavern_murmur_soft_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/tavern_murmur_lively": {
+    "subtitle": "subtitles.ambientcolony.social.tavern_murmur_lively",
+    "sounds": [
+      { "name": "ambientcolony:social/tavern_murmur_lively_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:social/tavern_murmur_lively_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/lute_strum_distant": {
+    "subtitle": "subtitles.ambientcolony.social.lute_strum_distant",
+    "sounds": [
+      { "name": "ambientcolony:social/lute_strum_distant_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:social/lute_strum_distant_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "social/dishes_clatter": {
+    "subtitle": "subtitles.ambientcolony.social.dishes_clatter",
+    "sounds": [
+      { "name": "ambientcolony:social/dishes_clatter_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:social/dishes_clatter_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "social/kitchen_chop": {
+    "subtitle": "subtitles.ambientcolony.social.kitchen_chop",
+    "sounds": [
+      { "name": "ambientcolony:social/kitchen_chop_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:social/kitchen_chop_2", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:social/kitchen_chop_3", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "social/pot_simmer": {
+    "subtitle": "subtitles.ambientcolony.social.pot_simmer",
+    "sounds": [
+      { "name": "ambientcolony:social/pot_simmer_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:social/pot_simmer_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "craft/anvil_hit_light": {
+    "subtitle": "subtitles.ambientcolony.craft.anvil_hit_light",
+    "sounds": [
+      { "name": "ambientcolony:craft/anvil_hit_light_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/anvil_hit_light_2", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/anvil_hit_light_3", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "craft/anvil_hit_heavy": {
+    "subtitle": "subtitles.ambientcolony.craft.anvil_hit_heavy",
+    "sounds": [
+      { "name": "ambientcolony:craft/anvil_hit_heavy_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/anvil_hit_heavy_2", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/anvil_hit_heavy_3", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "craft/bellows_puff": {
+    "subtitle": "subtitles.ambientcolony.craft.bellows_puff",
+    "sounds": [
+      { "name": "ambientcolony:craft/bellows_puff_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/bellows_puff_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/metal_quench": {
+    "subtitle": "subtitles.ambientcolony.craft.metal_quench",
+    "sounds": [
+      { "name": "ambientcolony:craft/metal_quench_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/metal_quench_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/grindstone": {
+    "subtitle": "subtitles.ambientcolony.craft.grindstone",
+    "sounds": [
+      { "name": "ambientcolony:craft/grindstone_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/grindstone_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/furnace_roar": {
+    "subtitle": "subtitles.ambientcolony.craft.furnace_roar",
+    "sounds": [
+      { "name": "ambientcolony:craft/furnace_roar_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/furnace_roar_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/hand_saw": {
+    "subtitle": "subtitles.ambientcolony.craft.hand_saw",
+    "sounds": [
+      { "name": "ambientcolony:craft/hand_saw_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/hand_saw_2", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/hand_saw_3", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/large_saw": {
+    "subtitle": "subtitles.ambientcolony.craft.large_saw",
+    "sounds": [
+      { "name": "ambientcolony:craft/large_saw_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/large_saw_2", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "craft/wood_hammer": {
+    "subtitle": "subtitles.ambientcolony.craft.wood_hammer",
+    "sounds": [
+      { "name": "ambientcolony:craft/wood_hammer_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/wood_hammer_2", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/wood_hammer_3", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/chisel_stone": {
+    "subtitle": "subtitles.ambientcolony.craft.chisel_stone",
+    "sounds": [
+      { "name": "ambientcolony:craft/chisel_stone_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/chisel_stone_2", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/chisel_stone_3", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/crusher_pound": {
+    "subtitle": "subtitles.ambientcolony.craft.crusher_pound",
+    "sounds": [
+      { "name": "ambientcolony:craft/crusher_pound_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:craft/crusher_pound_2", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "craft/sifter_shake": {
+    "subtitle": "subtitles.ambientcolony.craft.sifter_shake",
+    "sounds": [
+      { "name": "ambientcolony:craft/sifter_shake_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:craft/sifter_shake_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "craft/gears_tick": {
+    "subtitle": "subtitles.ambientcolony.craft.gears_tick",
+    "sounds": [
+      { "name": "ambientcolony:craft/gears_tick_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:craft/gears_tick_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "craft/dye_stir": {
+    "subtitle": "subtitles.ambientcolony.craft.dye_stir",
+    "sounds": [
+      { "name": "ambientcolony:craft/dye_stir_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:craft/dye_stir_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "craft/potion_bubble": {
+    "subtitle": "subtitles.ambientcolony.craft.potion_bubble",
+    "sounds": [
+      { "name": "ambientcolony:craft/potion_bubble_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:craft/potion_bubble_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "craft/enchant_hum": {
+    "subtitle": "subtitles.ambientcolony.craft.enchant_hum",
+    "sounds": [
+      { "name": "ambientcolony:craft/enchant_hum_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:craft/enchant_hum_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "gathering/pickaxe_echo": {
+    "subtitle": "subtitles.ambientcolony.gathering.pickaxe_echo",
+    "sounds": [
+      { "name": "ambientcolony:gathering/pickaxe_echo_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:gathering/pickaxe_echo_2", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:gathering/pickaxe_echo_3", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "gathering/minecart_creak": {
+    "subtitle": "subtitles.ambientcolony.gathering.minecart_creak",
+    "sounds": [
+      { "name": "ambientcolony:gathering/minecart_creak_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/minecart_creak_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/winch_chain": {
+    "subtitle": "subtitles.ambientcolony.gathering.winch_chain",
+    "sounds": [
+      { "name": "ambientcolony:gathering/winch_chain_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/winch_chain_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/axe_chop": {
+    "subtitle": "subtitles.ambientcolony.gathering.axe_chop",
+    "sounds": [
+      { "name": "ambientcolony:gathering/axe_chop_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:gathering/axe_chop_2", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:gathering/axe_chop_3", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "gathering/fishing_cast": {
+    "subtitle": "subtitles.ambientcolony.gathering.fishing_cast",
+    "sounds": [
+      { "name": "ambientcolony:gathering/fishing_cast_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/fishing_cast_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/scythe_cut": {
+    "subtitle": "subtitles.ambientcolony.gathering.scythe_cut",
+    "sounds": [
+      { "name": "ambientcolony:gathering/scythe_cut_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/scythe_cut_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/shears_snip": {
+    "subtitle": "subtitles.ambientcolony.gathering.shears_snip",
+    "sounds": [
+      { "name": "ambientcolony:gathering/shears_snip_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:gathering/shears_snip_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "gathering/watering_can": {
+    "subtitle": "subtitles.ambientcolony.gathering.watering_can",
+    "sounds": [
+      { "name": "ambientcolony:gathering/watering_can_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:gathering/watering_can_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "gathering/hoe_till": {
+    "subtitle": "subtitles.ambientcolony.gathering.hoe_till",
+    "sounds": [
+      { "name": "ambientcolony:gathering/hoe_till_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/hoe_till_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/bucket_metal": {
+    "subtitle": "subtitles.ambientcolony.gathering.bucket_metal",
+    "sounds": [
+      { "name": "ambientcolony:gathering/bucket_metal_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/bucket_metal_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "gathering/grain_scatter": {
+    "subtitle": "subtitles.ambientcolony.gathering.grain_scatter",
+    "sounds": [
+      { "name": "ambientcolony:gathering/grain_scatter_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:gathering/grain_scatter_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "gathering/beehive_smoker": {
+    "subtitle": "subtitles.ambientcolony.gathering.beehive_smoker",
+    "sounds": [
+      { "name": "ambientcolony:gathering/beehive_smoker_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:gathering/beehive_smoker_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "gathering/crate_drag": {
+    "subtitle": "subtitles.ambientcolony.gathering.crate_drag",
+    "sounds": [
+      { "name": "ambientcolony:gathering/crate_drag_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:gathering/crate_drag_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "military/leather_armor": {
+    "subtitle": "subtitles.ambientcolony.military.leather_armor",
+    "sounds": [
+      { "name": "ambientcolony:military/leather_armor_1", "stream": false, "attenuation_distance": 8 },
+      { "name": "ambientcolony:military/leather_armor_2", "stream": false, "attenuation_distance": 8 }
+    ]
+  },
+  "military/chainmail_clink": {
+    "subtitle": "subtitles.ambientcolony.military.chainmail_clink",
+    "sounds": [
+      { "name": "ambientcolony:military/chainmail_clink_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:military/chainmail_clink_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "military/plate_armor": {
+    "subtitle": "subtitles.ambientcolony.military.plate_armor",
+    "sounds": [
+      { "name": "ambientcolony:military/plate_armor_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:military/plate_armor_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "military/sword_wood_clash": {
+    "subtitle": "subtitles.ambientcolony.military.sword_wood_clash",
+    "sounds": [
+      { "name": "ambientcolony:military/sword_wood_clash_1", "stream": false, "attenuation_distance": 16 },
+      { "name": "ambientcolony:military/sword_wood_clash_2", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "military/sword_steel_clash": {
+    "subtitle": "subtitles.ambientcolony.military.sword_steel_clash",
+    "sounds": [
+      { "name": "ambientcolony:military/sword_steel_clash_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:military/sword_steel_clash_2", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:military/sword_steel_clash_3", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "military/bow_release": {
+    "subtitle": "subtitles.ambientcolony.military.bow_release",
+    "sounds": [
+      { "name": "ambientcolony:military/bow_release_1", "stream": false, "attenuation_distance": 36 },
+      { "name": "ambientcolony:military/bow_release_2", "stream": false, "attenuation_distance": 36 }
+    ]
+  },
+  "event/colony_bell": {
+    "subtitle": "subtitles.ambientcolony.event.colony_bell",
+    "sounds": [
+      { "name": "ambientcolony:event/colony_bell_1", "stream": false, "attenuation_distance": 80 },
+      { "name": "ambientcolony:event/colony_bell_2", "stream": false, "attenuation_distance": 80 }
+    ]
+  },
+  "event/raid_horn": {
+    "subtitle": "subtitles.ambientcolony.event.raid_horn",
+    "sounds": [
+      { "name": "ambientcolony:event/raid_horn_1", "stream": false, "attenuation_distance": 80 }
+    ]
+  }
+}

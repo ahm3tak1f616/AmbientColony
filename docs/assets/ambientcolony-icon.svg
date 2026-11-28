@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">AmbientColony modern icon</title>
+<desc id="desc">A warm-lit timber-framed colony workshop radiating gentle soundwaves on a twilight mossy island, on a deep indigo-blue background.</desc>
+<defs>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#0b1026"/>
+  <stop offset=".6" stop-color="#151f46"/>
+  <stop offset="1" stop-color="#27396e"/>
+</linearGradient>
+<linearGradient id="meadow" x1="0" y1="0" x2="0.8" y2="1">
+  <stop stop-color="#4e7884"/>
+  <stop offset="1" stop-color="#2c4c5d"/>
+</linearGradient>
+<linearGradient id="cobble" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#899bc4"/>
+  <stop offset="1" stop-color="#5d6f99"/>
+</linearGradient>
+<radialGradient id="air">
+  <stop stop-color="#7c98eb" stop-opacity=".26"/>
+  <stop offset="1" stop-color="#7c98eb" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="hearthGlow">
+  <stop stop-color="#f2c464" stop-opacity=".26"/>
+  <stop offset="1" stop-color="#f2c464" stop-opacity="0"/>
+</radialGradient>
+<pattern id="grassDetail" width="52" height="36" patternUnits="userSpaceOnUse">
+  <path d="M4 9h10v3H4zm28 17h8v3h-8z" fill="#7fa8b2" opacity=".4"/>
+  <path d="M33 6h8v3h-8zM13 28h7v3h-7z" fill="#1b3545" opacity=".5"/>
+</pattern>
+<clipPath id="islandClip">
+  <path d="M0 180 330 28 640 180 310 344Z"/>
+</clipPath>
+</defs>
+
+<rect width="512" height="512" rx="68" fill="url(#night)"/>
+<ellipse cx="260" cy="212" rx="260" ry="250" fill="url(#air)"/>
+<ellipse cx="256" cy="408" rx="207" ry="18" fill="#050817" opacity=".55"/>
+
+<g transform="translate(25 88) scale(.72)">
+  <!-- Isometric base island -->
+  <path d="M0 180 330 28 640 180 310 344v32L0 212Z" fill="#4f485b"/>
+  <path d="m310 344 330-164v32L310 376Z" fill="#322d3e"/>
+  <path d="M0 180 310 344v9L0 189Z" fill="#7796ad" opacity=".42"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#meadow)"/>
+  <path d="M0 180 330 28 640 180 310 344Z" fill="url(#grassDetail)" opacity=".35"/>
+
+  <!-- Cobblestone courtyard path leading to the front door -->
+  <g clip-path="url(#islandClip)">
+    <path d="M244 334C274 294 318 264 384 236" fill="none" stroke="#3c4969" stroke-width="44" stroke-linecap="round"/>
+    <path d="M244 334C274 294 318 264 384 236" fill="none" stroke="url(#cobble)" stroke-width="34" stroke-linecap="round"/>
+    <path d="m268 302 12-6m22-17 13-6m27-14 11-5" stroke="#425073" stroke-width="4" opacity=".45"/>
+    <ellipse cx="332" cy="218" rx="125" ry="64" fill="url(#hearthGlow)"/>
+    <!-- Directional ground cast shadow anchored flush behind-right of workshop -->
+    <polygon points="322,226 400,188 434,205 356,243" fill="#172736" opacity=".28"/>
+  </g>
+
+  <!-- Grass tufts & ambient lanterns/blossoms -->
+  <g fill="#73a1aa" opacity=".78">
+    <path d="m80 186 5-14 4 13 7-6-4 12Zm404-28 5-14 4 13 7-6-4 12ZM394 302l5-14 4 13 7-6-4 12ZM165 146l5-14 4 13 7-6-4 12Z"/>
+  </g>
+  <g fill="#efc874" opacity=".88">
+    <rect x="122" y="222" width="5" height="5"/>
+    <rect x="463" y="212" width="5" height="5"/>
+    <rect x="412" y="264" width="4" height="4"/>
+  </g>
+
+  <!-- Acoustic soundwaves radiating cleanly inside top margin -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M214 96C198 68 205 34 232 18" stroke="#92b6ff" stroke-width="7" opacity=".48"/>
+    <path d="M188 104C165 65 174 18 210 -4" stroke="#92b6ff" stroke-width="6" opacity=".26"/>
+    <path d="M432 82C456 54 466 20 450 -8" stroke="#f2c464" stroke-width="7" opacity=".56"/>
+    <path d="M458 92C490 54 503 12 482 -24" stroke="#92b6ff" stroke-width="6" opacity=".28"/>
+  </g>
+
+  <!-- Solid timber-framed MineColonies workshop seated flush on the meadow -->
+  <g transform="translate(322 226) scale(1.12)">
+    <!-- Plaster walls flush to bottom edges (0,0)->(-70,-34) and (0,0)->(70,-34) -->
+    <path d="M0 0-70-34v-70L0-70Z" fill="#cdd7f2"/>
+    <path d="M0 0 70-34v-70L0-70Z" fill="#95a7d4"/>
+    <!-- Right triangular gable -->
+    <path d="M0-70 70-104 35-135Z" fill="#b7c6eb"/>
+
+    <!-- Isometric chimney aligned to roof ridge (back-right behind gable) -->
+    <path d="M-24-156v-20l14-7v20Z" fill="#5e72a3"/>
+    <path d="M-10-163l14 7v-20l-14-7Z" fill="#3a4c7a"/>
+    <path d="M-24-176l14-7 14 7-14 7Z" fill="#899ed1"/>
+
+    <!-- Roof slopes: shared ridge (-35,-169)->(35,-135), brighter indigo slate for crisp sky contrast -->
+    <path d="M-35-169 35-135 75-101 5-135Z" fill="#4663ad"/>
+    <path d="M-75-101-35-169 35-135 0-64Z" fill="#2e4480" stroke="#7694de" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Crisp ridge beam highlight -->
+    <path d="M-35-169 35-135" stroke="#8fb0ff" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+
+    <!-- Two-bay timber framing (sill, eaves plate, corner & center bay posts) -->
+    <path d="M-70-34 0 0 70-34M-70-104 0-70 70-104M0 0V-70M-70-34V-104M70-34V-104M-36-17.5V-87.5M36-17.5V-87.5" fill="none" stroke="#233054" stroke-width="5.5" stroke-linejoin="round"/>
+
+    <!-- Isometric-aligned glowing windows cleanly framed inside upper/mid bays -->
+    <path d="M-61-72-45-64.2v22L-61-50Z" fill="#f2c464"/>
+    <path d="M-27-55.5-9-46.7v22L-27-33.5Z" fill="#f2c464"/>
+    <path d="M9-46.7 27-55.5v22L9-24.7Z" fill="#f2c464"/>
+    <path d="M-61-72-45-64.2v22L-61-50ZM-27-55.5-9-46.7v22L-27-33.5ZM9-46.7 27-55.5v22L9-24.7Z" fill="none" stroke="#fff2bf" stroke-width="1.3" opacity=".75"/>
+
+    <!-- Door inside right-back bay [36,70], bottom edge flush on (46,-22.3)->(62,-30.1) -->
+    <path d="M46-56.3 62-64.1v34L46-22.3Z" fill="#212d4f"/>
+    <circle cx="50.5" cy="-38" r="1.8" fill="#f2c464"/>
+  </g>
+</g>
+
+<rect x="1" y="1" width="510" height="510" rx="67" fill="none" stroke="#a6baf5" stroke-opacity=".16"/>
+</svg>

@@ -1,0 +1,528 @@
+package com.ahmetakif.ambientcolony.tracker;
+
+import com.ahmetakif.ambientcolony.config.AmbientColonyConfig;
+import com.ahmetakif.ambientcolony.model.BuildingAcousticProfile;
+import com.ahmetakif.ambientcolony.model.MovementRule;
+import com.ahmetakif.ambientcolony.model.SoundAnchorMode;
+import com.ahmetakif.ambientcolony.model.SoundCategoryType;
+import com.ahmetakif.ambientcolony.model.SoundLayer;
+import com.ahmetakif.ambientcolony.registry.BuildingProfileRegistry;
+import com.minecolonies.api.colony.ICitizenDataView;
+import com.minecolonies.api.colony.IColonyManager;
+import com.minecolonies.api.colony.IColonyView;
+import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
+import com.minecolonies.api.entity.citizen.VisibleCitizenStatus;
+import com.minecolonies.api.tileentities.AbstractTileEntityColonyBuilding;
+import com.minecolonies.api.util.ColonyUtils;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Evaluates MineColonies client views and live citizen entities to find acoustically active buildings
+ * while filtering out unoccupied, unbuilt, or inactive ghost sources.
+ */
+public class ColonyAcousticTracker {
+    private static final double BUILDING_AABB_PADDING = 1.0;
+    private static final double FALLBACK_HUT_HORIZONTAL_RADIUS = 4.0;
+    private static final double FALLBACK_HUT_VERTICAL_RADIUS = 3.0;
+    private static final double BUILDING_PRE_CULL_MARGIN = 24.0;
+    private static final long COLONY_CENTER_FALLBACK_MARGIN = 64L;
+    private static final double HORIZONTAL_MOVEMENT_EPSILON = 0.015;
+    private static final float WALK_ANIM_MOVEMENT_THRESHOLD = 0.05f;
+
+    private static final Set<VisibleCitizenStatus> INACTIVE_STATUSES = Set.of(
+            VisibleCitizenStatus.EAT,
+            VisibleCitizenStatus.HOUSE,
+            VisibleCitizenStatus.RAIDED,
+            VisibleCitizenStatus.MOURNING,
+            VisibleCitizenStatus.BAD_WEATHER,
+            VisibleCitizenStatus.SLEEP,
+            VisibleCitizenStatus.SICK
+    );
+
+    /**
+     * Result of a single client colony scan.
+     */
+    public record ScanResult(@Nullable IColonyView colony, List<TrackedBuildingCandidate> candidates) {
+        public static final ScanResult EMPTY = new ScanResult(null, Collections.emptyList());
+    }
+
+    /**
+     * Scans the closest colony within {@code maxScanRadius} and returns eligible building candidates.
+     * Performs zero allocations when no colony is within range.
+     */
+    public ScanResult scan(
+            @Nullable ClientLevel level,
+            @Nullable Player player,
+            BuildingProfileRegistry registry,
+            int maxScanRadius,
+            boolean requireActiveCitizen
+    ) {
+        if (level == null || player == null) {
+            return ScanResult.EMPTY;
+        }
+
+        BlockPos playerBlockPos = player.blockPosition();
+        IColonyView colony = IColonyManager.getInstance().getClosestColonyView(level, playerBlockPos);
+        if (colony == null || !isWithinColonyBounds(level, colony, playerBlockPos, maxScanRadius)) {
+            return ScanResult.EMPTY;
+        }
+
+        if (registry.isEmpty()) {
+            return new ScanResult(colony, Collections.emptyList());
+        }
+
+        Vec3 listenerPos = player.getEyePosition();
+        double maxScanRadiusSq = (double) maxScanRadius * maxScanRadius;
+        double preCullRadiusSq = (maxScanRadius + BUILDING_PRE_CULL_MARGIN) * (maxScanRadius + BUILDING_PRE_CULL_MARGIN);
+
+        List<TrackedBuildingCandidate> candidates = null;
+        for (IBuildingView building : colony.getClientBuildingManager().getBuildings().values()) {
+            if (building == null || building.isDeconstructed() || building.getBuildingLevel() < 1) {
+                continue;
+            }
+
+            BuildingAcousticProfile profile = registry.getProfile(building).orElse(null);
+            if (profile == null || AmbientColonyConfig.isBuildingDisabled(profile.buildingRegistryId())) {
+                continue;
+            }
+
+            if (profile.anchorMode() != SoundAnchorMode.WORKSITE_CITIZEN
+                    && building.getPosition().distToCenterSqr(listenerPos) > preCullRadiusSq) {
+                continue;
+            }
+
+            TrackedBuildingCandidate candidate = evaluateBuilding(
+                    level,
+                    colony,
+                    building,
+                    profile,
+                    listenerPos,
+                    maxScanRadiusSq,
+                    requireActiveCitizen
+            );
+
+            if (candidate != null) {
+                if (candidates == null) {
+                    candidates = new ArrayList<>();
+                }
+                candidates.add(candidate);
+            }
+        }
+
+        return candidates == null
+                ? new ScanResult(colony, Collections.emptyList())
+                : new ScanResult(colony, candidates);
+    }
+
+    private static boolean isWithinColonyBounds(
+            ClientLevel level,
+            IColonyView colony,
+            BlockPos playerPos,
+            int maxScanRadius
+    ) {
+        int playerChunkX = SectionPos.blockToSectionCoord(playerPos.getX());
+        int playerChunkZ = SectionPos.blockToSectionCoord(playerPos.getZ());
+        if (level.hasChunk(playerChunkX, playerChunkZ) && colony.isCoordInColony(level, playerPos)) {
+            return true;
+        }
+
+        int chunkSpan = Math.max(1, (maxScanRadius + 15) >> 4);
+        int colonyId = colony.getID();
+        for (int dx = -chunkSpan; dx <= chunkSpan; dx++) {
+            for (int dz = -chunkSpan; dz <= chunkSpan; dz++) {
+                int cx = playerChunkX + dx;
+                int cz = playerChunkZ + dz;
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                LevelChunk chunk = level.getChunk(cx, cz);
+                if (ColonyUtils.getOwningColony(chunk) == colonyId) {
+                    return true;
+                }
+            }
+        }
+
+        long centerRadius = maxScanRadius + COLONY_CENTER_FALLBACK_MARGIN;
+        return colony.getCenter() != null && colony.getDistanceSquared(playerPos) <= centerRadius * centerRadius;
+    }
+
+    @Nullable
+    private static TrackedBuildingCandidate evaluateBuilding(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            Vec3 listenerPos,
+            double maxScanRadiusSq,
+            boolean requireActiveCitizen
+    ) {
+        AABB buildingAabb = resolveBuildingAabb(level, building);
+
+        return switch (profile.anchorMode()) {
+            case ACTIVE_CITIZEN -> evaluateActiveCitizenBuilding(
+                    level, colony, building, profile, buildingAabb, listenerPos, maxScanRadiusSq, requireActiveCitizen
+            );
+            case WORKSITE_CITIZEN -> evaluateWorksiteCitizenBuilding(
+                    level, colony, building, profile, buildingAabb, listenerPos, maxScanRadiusSq, requireActiveCitizen
+            );
+            case BUILDING_CENTER -> evaluateBuildingCenter(
+                    level, colony, building, profile, buildingAabb, listenerPos, maxScanRadiusSq, requireActiveCitizen
+            );
+        };
+    }
+
+    @Nullable
+    private static TrackedBuildingCandidate evaluateActiveCitizenBuilding(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            AABB buildingAabb,
+            Vec3 listenerPos,
+            double maxScanRadiusSq,
+            boolean requireActiveCitizen
+    ) {
+        if (buildingAabb.distanceToSqr(listenerPos) > maxScanRadiusSq) {
+            return null;
+        }
+
+        boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
+        int activeCount = 0;
+        Vec3 bestAnchor = null;
+        Integer bestEntityId = null;
+        boolean bestMoving = false;
+        double bestDistSq = Double.MAX_VALUE;
+
+        for (int citizenId : building.getAllAssignedCitizens()) {
+            ICitizenDataView citizen = colony.getCitizen(citizenId);
+            if (citizen == null) {
+                continue;
+            }
+
+            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
+            if (!buildingAabb.contains(citizenPos)) {
+                continue;
+            }
+
+            if (requireActiveCitizen && profile.requireWorkingStatus() && !isActivelyWorking(citizen, liveEntity, isMilitary)) {
+                continue;
+            }
+            if (liveEntity != null && !liveEntity.isAlive()) {
+                continue;
+            }
+
+            activeCount++;
+            double distSq = citizenPos.distanceToSqr(listenerPos);
+            if (distSq <= maxScanRadiusSq && distSq < bestDistSq) {
+                bestDistSq = distSq;
+                bestAnchor = citizenPos;
+                bestEntityId = liveEntity != null ? liveEntity.getId() : null;
+                bestMoving = isCitizenMoving(liveEntity);
+            }
+        }
+
+        if (requireActiveCitizen && activeCount < profile.minOccupancy()) {
+            return null;
+        }
+
+        if (bestAnchor == null) {
+            if (requireActiveCitizen) {
+                return null;
+            }
+            bestAnchor = buildingAabb.getCenter();
+            bestDistSq = bestAnchor.distanceToSqr(listenerPos);
+            if (bestDistSq > maxScanRadiusSq) {
+                return null;
+            }
+        }
+
+        return new TrackedBuildingCandidate(
+                building.getID(),
+                profile,
+                building.getBuildingLevel(),
+                activeCount,
+                bestAnchor,
+                bestDistSq,
+                bestEntityId,
+                bestMoving
+        );
+    }
+
+    @Nullable
+    private static TrackedBuildingCandidate evaluateWorksiteCitizenBuilding(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            AABB buildingAabb,
+            Vec3 listenerPos,
+            double maxScanRadiusSq,
+            boolean requireActiveCitizen
+    ) {
+        boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
+        MovementRule requiredMovement = inferUniformMovementRule(profile);
+
+        int activeCount = 0;
+        Vec3 bestAnchor = null;
+        Integer bestEntityId = null;
+        boolean bestMoving = false;
+        double bestDistSq = Double.MAX_VALUE;
+
+        for (int citizenId : building.getAllAssignedCitizens()) {
+            ICitizenDataView citizen = colony.getCitizen(citizenId);
+            if (citizen == null) {
+                continue;
+            }
+
+            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+            if (liveEntity != null && !liveEntity.isAlive()) {
+                continue;
+            }
+
+            if (requireActiveCitizen && profile.requireWorkingStatus() && !isActivelyWorking(citizen, liveEntity, isMilitary)) {
+                continue;
+            }
+
+            // Citizen-centric distance check: evaluate distance from the worker's live position, not the hut block.
+            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
+            double distSq = citizenPos.distanceToSqr(listenerPos);
+            if (distSq > maxScanRadiusSq) {
+                continue;
+            }
+
+            boolean moving = isCitizenMoving(liveEntity);
+            if (requireActiveCitizen && !matchesMovementRule(requiredMovement, moving)) {
+                continue;
+            }
+
+            activeCount++;
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq;
+                bestAnchor = citizenPos;
+                bestEntityId = liveEntity != null ? liveEntity.getId() : null;
+                bestMoving = moving;
+            }
+        }
+
+        if (requireActiveCitizen && activeCount < Math.max(1, profile.minOccupancy())) {
+            return null;
+        }
+
+        if (bestAnchor == null) {
+            if (requireActiveCitizen) {
+                return null;
+            }
+            bestAnchor = buildingAabb.getCenter();
+            bestDistSq = bestAnchor.distanceToSqr(listenerPos);
+            if (bestDistSq > maxScanRadiusSq) {
+                return null;
+            }
+        }
+
+        return new TrackedBuildingCandidate(
+                building.getID(),
+                profile,
+                building.getBuildingLevel(),
+                activeCount,
+                bestAnchor,
+                bestDistSq,
+                bestEntityId,
+                bestMoving
+        );
+    }
+
+    @Nullable
+    private static TrackedBuildingCandidate evaluateBuildingCenter(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            AABB buildingAabb,
+            Vec3 listenerPos,
+            double maxScanRadiusSq,
+            boolean requireActiveCitizen
+    ) {
+        Vec3 center = buildingAabb.getCenter();
+        double distSq = center.distanceToSqr(listenerPos);
+        if (distSq > maxScanRadiusSq) {
+            return null;
+        }
+
+        int occupancy = countCitizensInsideBuilding(level, colony, building, buildingAabb, profile, requireActiveCitizen);
+        if (requireActiveCitizen && occupancy < profile.minOccupancy()) {
+            return null;
+        }
+
+        return new TrackedBuildingCandidate(
+                building.getID(),
+                profile,
+                building.getBuildingLevel(),
+                occupancy,
+                center,
+                distSq,
+                null
+        );
+    }
+
+    private static int countCitizensInsideBuilding(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            AABB buildingAabb,
+            BuildingAcousticProfile profile,
+            boolean requireActiveCitizen
+    ) {
+        boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
+        int occupancy = 0;
+        Set<Integer> countedEntityIds = null;
+
+        for (ICitizenDataView citizen : colony.getCitizens().values()) {
+            if (citizen == null) {
+                continue;
+            }
+
+            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+            if (liveEntity != null && !liveEntity.isAlive()) {
+                continue;
+            }
+
+            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
+            if (!buildingAabb.contains(citizenPos)) {
+                continue;
+            }
+
+            if (requireActiveCitizen && profile.requireWorkingStatus() && !isActivelyWorking(citizen, liveEntity, isMilitary)) {
+                continue;
+            }
+
+            occupancy++;
+            if (liveEntity != null) {
+                if (countedEntityIds == null) {
+                    countedEntityIds = new HashSet<>();
+                }
+                countedEntityIds.add(liveEntity.getId());
+            }
+        }
+
+        // Include loaded colony visitors (e.g., Tavern visitors) not present in colony.getCitizens().
+        if (!(requireActiveCitizen && profile.requireWorkingStatus()) && level.isLoaded(building.getPosition())) {
+            int colonyId = colony.getID();
+            for (AbstractEntityCitizen entity : level.getEntitiesOfClass(AbstractEntityCitizen.class, buildingAabb)) {
+                if (!entity.isAlive() || entity.getEntityData().get(AbstractEntityCitizen.DATA_COLONY_ID) != colonyId) {
+                    continue;
+                }
+                if (countedEntityIds != null && countedEntityIds.contains(entity.getId())) {
+                    continue;
+                }
+                occupancy++;
+            }
+        }
+
+        return occupancy;
+    }
+
+    private static AABB resolveBuildingAabb(ClientLevel level, IBuildingView building) {
+        BlockPos hutPos = building.getPosition();
+        if (level.isLoaded(hutPos)) {
+            BlockEntity blockEntity = level.getBlockEntity(hutPos);
+            if (blockEntity instanceof AbstractTileEntityColonyBuilding colonyTile) {
+                Tuple<BlockPos, BlockPos> corners = colonyTile.getInWorldCorners();
+                if (corners != null && corners.getA() != null && corners.getB() != null
+                        && (!corners.getA().equals(hutPos) || !corners.getB().equals(hutPos))) {
+                    return AABB.encapsulatingFullBlocks(corners.getA(), corners.getB()).inflate(BUILDING_AABB_PADDING);
+                }
+            }
+        }
+
+        return AABB.encapsulatingFullBlocks(hutPos, hutPos)
+                .inflate(FALLBACK_HUT_HORIZONTAL_RADIUS, FALLBACK_HUT_VERTICAL_RADIUS, FALLBACK_HUT_HORIZONTAL_RADIUS);
+    }
+
+    @Nullable
+    private static AbstractEntityCitizen resolveCitizenEntity(ClientLevel level, ICitizenDataView citizen) {
+        int entityId = citizen.getEntityId();
+        if (entityId <= 0) {
+            return null;
+        }
+        Entity entity = level.getEntity(entityId);
+        return entity instanceof AbstractEntityCitizen citizenEntity ? citizenEntity : null;
+    }
+
+    private static Vec3 resolveCitizenPos(ICitizenDataView citizen, @Nullable AbstractEntityCitizen liveEntity) {
+        if (liveEntity != null) {
+            return liveEntity.position();
+        }
+        return Vec3.atCenterOf(citizen.getPosition());
+    }
+
+    private static boolean isCitizenMoving(@Nullable AbstractEntityCitizen liveEntity) {
+        if (liveEntity == null) {
+            return false;
+        }
+        double horizontalDelta = Math.hypot(liveEntity.getX() - liveEntity.xo, liveEntity.getZ() - liveEntity.zo);
+        return horizontalDelta > HORIZONTAL_MOVEMENT_EPSILON || liveEntity.walkAnimation.speed() > WALK_ANIM_MOVEMENT_THRESHOLD;
+    }
+
+    private static MovementRule inferUniformMovementRule(BuildingAcousticProfile profile) {
+        MovementRule common = null;
+        for (SoundLayer layer : profile.layers()) {
+            MovementRule rule = layer.movementRule();
+            if (rule == MovementRule.ANY) {
+                return MovementRule.ANY;
+            }
+            if (common == null) {
+                common = rule;
+            } else if (common != rule) {
+                return MovementRule.ANY;
+            }
+        }
+        return common == null ? MovementRule.ANY : common;
+    }
+
+    private static boolean matchesMovementRule(MovementRule rule, boolean citizenMoving) {
+        return switch (rule) {
+            case ANY -> true;
+            case STATIONARY_ONLY -> !citizenMoving;
+            case MOVING_ONLY -> citizenMoving;
+        };
+    }
+
+    private static boolean isActivelyWorking(
+            ICitizenDataView citizen,
+            @Nullable AbstractEntityCitizen liveEntity,
+            boolean isMilitaryProfile
+    ) {
+        if (citizen.isPaused() || citizen.isSick()) {
+            return false;
+        }
+        if (liveEntity != null && (!liveEntity.isAlive() || liveEntity.isSleeping())) {
+            return false;
+        }
+        VisibleCitizenStatus status = citizen.getVisibleStatus();
+        if (status == null) {
+            return false;
+        }
+        if (status == VisibleCitizenStatus.RAIDED) {
+            return isMilitaryProfile;
+        }
+        return !INACTIVE_STATUSES.contains(status);
+    }
+}

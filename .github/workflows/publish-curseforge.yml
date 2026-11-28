@@ -1,0 +1,47 @@
+name: Publish to CurseForge
+on:
+  workflow_call:
+    inputs:
+      mod-version:
+        type: string
+        required: true
+      artifact-name:
+        type: string
+        required: true
+      release-type:
+        type: string
+        required: true
+      changelog:
+        type: string
+        required: true
+    secrets:
+      CURSEFORGE_ID:
+        required: true
+      CURSEFORGE_TOKEN:
+        required: true
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: build/libs
+      - name: Publish to CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: ${{ secrets.CURSEFORGE_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: build/libs/ambientcolony-${{ inputs.mod-version }}.jar
+          name: v${{ inputs.mod-version }} (NeoForge 1.21.1)
+          version: ${{ inputs.mod-version }}
+          version-type: ${{ inputs.release-type }}
+          changelog: ${{ inputs.changelog }}
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: '21'
+          dependencies: |
+            minecolonies(required){modrinth:sSr0QEGx}{curseforge:245506}
