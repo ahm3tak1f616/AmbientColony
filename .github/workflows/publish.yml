@@ -32,7 +32,6 @@ jobs:
       release-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
       changelog: ${{ github.event.release.body }}
     secrets:
-      CURSEFORGE_ID: ${{ secrets.CURSEFORGE_ID }}
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
   github:
     needs: build

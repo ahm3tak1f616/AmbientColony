@@ -15,8 +15,6 @@ on:
         type: string
         required: true
     secrets:
-      CURSEFORGE_ID:
-        required: true
       CURSEFORGE_TOKEN:
         required: true
 permissions:
@@ -33,7 +31,7 @@ jobs:
       - name: Publish to CurseForge
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          curseforge-id: ${{ secrets.CURSEFORGE_ID }}
+          curseforge-id: '1838549'
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: build/libs/ambientcolony-${{ inputs.mod-version }}-1.21.1-neoforge.jar
           name: v${{ inputs.mod-version }} (NeoForge 1.21.1)
