@@ -45,7 +45,7 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | **1.20.1** | Forge | 17 | `-1.20.1-forge.jar` | Planned |
 
 1. Install **NeoForge 21.1.268+** and **MineColonies** for Minecraft 1.21.1.
-2. Drop the matching JAR (e.g., `ambientcolony-1.0.0-1.21.1-neoforge.jar`) into your client's `mods/` folder.
+2. Drop the matching JAR (`ambientcolony-x.x.x-1.21.1-neoforge.jar`) into your client's `mods/` folder.
 3. Launch the game and walk through your colony.
 
 **Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, NeoForge cleanly skips loading it with zero server impact.
