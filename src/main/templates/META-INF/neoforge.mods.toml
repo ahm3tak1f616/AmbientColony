@@ -8,6 +8,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 logoFile = "icon.png"
 displayTest = "IGNORE_ALL_VERSION"
+displayURL = "https://github.com/ahm3tak1f616/AmbientColony"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 
