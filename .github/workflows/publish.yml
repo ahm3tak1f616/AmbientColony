@@ -21,7 +21,6 @@ jobs:
       release-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
       changelog: ${{ github.event.release.body }}
     secrets:
-      MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
   curseforge:
     needs: build

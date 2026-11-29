@@ -15,8 +15,6 @@ on:
         type: string
         required: true
     secrets:
-      MODRINTH_ID:
-        required: true
       MODRINTH_TOKEN:
         required: true
 permissions:
@@ -33,7 +31,7 @@ jobs:
       - name: Publish to Modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          modrinth-id: ${{ secrets.MODRINTH_ID }}
+          modrinth-id: 'mkizm2zT'
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           files: build/libs/ambientcolony-${{ inputs.mod-version }}-1.21.1-neoforge.jar
           name: v${{ inputs.mod-version }} (NeoForge 1.21.1)

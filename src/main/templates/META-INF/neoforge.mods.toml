@@ -31,3 +31,8 @@ type = "required"
 versionRange = "[1.1.0,)"
 ordering = "AFTER"
 side = "CLIENT"
+
+[custom]
+[custom.mc-publish]
+modrinth = "mkizm2zT"
+curseforge = "1838549"
