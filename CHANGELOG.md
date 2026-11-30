@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0] — 2026-11-30
+
+### Added
+
+- **Continuous Building Ambience Loops:** Added **8** seamless 12s `-22 LUFS` mono `.ogg` loops (`bed/*`, bringing total assets to **63** `SoundEvent`s and **125** CC0 mono sounds) driven by `ColonyLoopingBedSoundInstance` and `AmbientBedController` with smooth `0.4f/sec` fade-in/out, pause protection, deterministic per-building pitch dispersion (`0.96–1.04`), Sound Physics–safe building anchors (raised `+2.2` crowd anchors with `+1.3` low-ceiling fallback), `maxConcurrentBeds` budgeting (`3` default, separate from `maxConcurrentSounds`), `SoundEvent` uniqueness, 2-scan approach dwell, `+4.0m` / `3s` hysteresis, one-shot deduplication (`hearth_crackle`, `tavern_murmur_soft`, `school_murmur`), and full reload/world-change cleanup.
+- **Progressive Colony-Wide Town Ambience:** Added non-positional `bed/town_bustle_bed` gated by global colony size (`>= 10` built buildings and `>= 12` citizens) and local `48m` density (`>= 4` built buildings and `>= 3` awake citizens), scaling across `3–10+` nearby awake citizens under a subtle `0.30` ceiling with dusk taper (`12000–13000` ticks), `0.30x` rain scaling, raid fade-out, and `0.45x` indoor muffling.
+- **Settings & Diagnostics:** Added `ambientBedVolume` (**Building Ambience**), `townAmbienceVolume` (**Town Ambience**), and `maxConcurrentBeds` (**Max Ambient Loops**) in the `Volumes` and `General` tabs with live config updates, plus `Loops: X/Y (...) | Town: Z` in `/ambientcolony hud` and `/ambientcolony status`.
+
+### Changed
+
+- **Open-Air Belfry Colony Bells & Tolling Sequences:** Town Hall bells now anchor `+3.0` blocks above the highest solid roof block in open sky (with a safe subterranean fallback), bypass `maxConcurrentSounds` voice caps alongside raid horns, raise `COLONY_WIDE` `attenuation_distance` to `96` blocks, and ring resonant multi-toll sequences (2 bright morning tolls `2.0s` apart; 3 warmer evening tolls `2.1s` apart).
+- **Late-Night Tavern Quiet Hours:** Evening (`12000–15500` ticks) stays lively while late night (`15500–23000` ticks) fades out `bed/tavern_chatter_bed` on `tavern` and `cook`, suppresses social/entertainment one-shots (`tavern_murmur_soft`, `tavern_murmur_lively`, `mug_clink`, `lute_strum_distant`, `dishes_clatter`) on both buildings, and leaves a soft `0.55x` `bed/hearth_loop_bed` at the tavern.
+
+### Fixed
+
+- Smoothed the `event/raid_horn_1.ogg` release tail and removed the unreferenced hard-cut `event/colony_bell_2.ogg` city-ambience clip so multi-toll colony bells always ring cleanly without abrupt cutoff.
+
 ## 1.0.2 — 2026-11-30
 
 ### Changed

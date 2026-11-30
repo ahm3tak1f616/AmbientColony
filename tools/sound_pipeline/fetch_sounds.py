@@ -13,8 +13,11 @@ SOUNDS_LICENSE.md + tools/sound_pipeline/preview.html.
 from __future__ import annotations
 
 import argparse
+import array
+import base64
 import html
 import json
+import math
 import os
 import pathlib
 import re
@@ -45,6 +48,12 @@ FOLEY_LUFS = -16.0
 FOLEY_TRUE_PEAK = -1.5
 AMBIENCE_LUFS = -22.0
 AMBIENCE_TRUE_PEAK = -2.0
+BED_LUFS = -22.0
+BED_TRUE_PEAK = -2.0
+BED_CROSSFADE_SEC = 2.0
+BED_MIN_LOOP_SEC = 10.0
+BED_MAX_LOOP_SEC = 14.0
+BED_TARGET_LOOP_SEC = 12.0
 
 BLACKLIST_TERMS: tuple[str, ...] = (
     "porcupine",
@@ -92,6 +101,10 @@ class QuerySpec:
     target_tp: float
     is_ambience: bool
     blacklist_exempt: tuple[str, ...] = ()
+    is_bed: bool = False
+    crossfade_sec: float = 0.0
+    slice_min_duration: float = 0.0
+    pinned_id: int | None = None
 
 
 def foley(*queries: str, blacklist_exempt: tuple[str, ...] = ()) -> QuerySpec:
@@ -117,6 +130,23 @@ def ambience(*queries: str, blacklist_exempt: tuple[str, ...] = ()) -> QuerySpec
         target_tp=AMBIENCE_TRUE_PEAK,
         is_ambience=True,
         blacklist_exempt=blacklist_exempt,
+    )
+
+
+def bed(*queries: str, blacklist_exempt: tuple[str, ...] = (), pinned_id: int | None = None) -> QuerySpec:
+    return QuerySpec(
+        queries=queries,
+        min_duration=15.0,
+        max_duration=180.0,
+        slice_max_duration=BED_TARGET_LOOP_SEC + BED_CROSSFADE_SEC,
+        target_lufs=BED_LUFS,
+        target_tp=BED_TRUE_PEAK,
+        is_ambience=True,
+        blacklist_exempt=blacklist_exempt,
+        is_bed=True,
+        crossfade_sec=BED_CROSSFADE_SEC,
+        slice_min_duration=BED_MIN_LOOP_SEC + BED_CROSSFADE_SEC,
+        pinned_id=pinned_id,
     )
 
 
@@ -189,6 +219,16 @@ CURATED_QUERIES: dict[str, QuerySpec] = {
     # Colony Events (2)
     "event/colony_bell": ambience("church bell", "town bell", "bell toll"),
     "event/raid_horn": ambience("war horn", "brass horn", "hunting horn"),
+
+    # Seamless Ambient Beds (7)
+    "bed/tavern_chatter_bed": bed("crowd murmur", "restaurant ambience", "cafe chatter", pinned_id=766658),
+    "bed/study_murmur_bed": bed("library ambience", "classroom ambience", "room tone", pinned_id=258094),
+    "bed/forge_roar_bed": bed("furnace", "fire roar", "coal fire", pinned_id=395873),
+    "bed/hearth_loop_bed": bed("fireplace crackle", "fireplace", "campfire crackle", pinned_id=770108),
+    "bed/cauldron_simmer_bed": bed("simmering", "boiling water", "bubbling", pinned_id=124584),
+    "bed/bees_buzz_bed": bed("beehive", "bees buzzing", "honeybee", pinned_id=792372),
+    "bed/arcane_hum_bed": bed("crystal hum", "magic hum", "ambient drone", pinned_id=670641),
+    "bed/town_bustle_bed": bed("plaza crowd", "market crowd", "town square", pinned_id=249760),
 }
 
 
@@ -384,6 +424,18 @@ def search_freesound_cascade(
     return pool[offset : offset + needed], trace_notes
 
 
+def fetch_freesound_by_id(api_key: str, sound_id: int) -> dict[str, Any]:
+    fields = "id,name,tags,username,url,license,duration,previews,avg_rating,num_downloads"
+    params = urllib.parse.urlencode({"fields": fields, "token": api_key})
+    url = f"https://freesound.org/apiv2/sounds/{sound_id}/?{params}"
+    time.sleep(API_REQUEST_DELAY_SEC)
+    item = json.loads(http_get_bytes(url).decode("utf-8"))
+    license_url = str(item.get("license", ""))
+    if "creativecommons.org/publicdomain/zero/1.0" not in license_url and "CC0" not in license_url:
+        raise RuntimeError(f"Pinned Freesound #{sound_id} is not CC0 1.0 (license={license_url})")
+    return item
+
+
 def read_wav_duration_seconds(wav_path: pathlib.Path) -> float:
     with wave.open(str(wav_path), "rb") as wf:
         frames = wf.getnframes()
@@ -391,11 +443,246 @@ def read_wav_duration_seconds(wav_path: pathlib.Path) -> float:
         return frames / float(rate) if rate > 0 else 0.0
 
 
-def run_ffmpeg_checked(cmd: list[str]) -> None:
+def run_ffmpeg_checked(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         err_msg = proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else f"exit code {proc.returncode}"
         raise RuntimeError(err_msg)
+    return proc
+
+
+def find_steadiest_window_start(wav_path: pathlib.Path, window_sec: float) -> float:
+    """Finds the start offset (seconds) of the steadiest window in a mono 16-bit PCM WAV."""
+    with wave.open(str(wav_path), "rb") as wf:
+        rate = wf.getframerate()
+        nframes = wf.getnframes()
+        channels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        total_sec = nframes / float(rate) if rate > 0 else 0.0
+        if total_sec <= window_sec + 0.25 or channels != 1 or sampwidth != 2 or rate <= 0:
+            return 0.0
+        raw_bytes = wf.readframes(nframes)
+
+    samples = array.array("h")
+    samples.frombytes(raw_bytes)
+    if sys.byteorder != "little":
+        samples.byteswap()
+
+    # Compute per-second RMS dB across the clip (subsampled 4x for speed).
+    total_whole_secs = int(len(samples) // rate)
+    window_whole_secs = max(1, int(round(window_sec)))
+    if total_whole_secs <= window_whole_secs:
+        return 0.0
+
+    sec_db: list[float] = []
+    for sec_idx in range(total_whole_secs):
+        chunk = samples[sec_idx * rate : (sec_idx + 1) * rate : 4]
+        if not chunk:
+            sec_db.append(-90.0)
+            continue
+        mean_sq = sum(float(s) * float(s) for s in chunk) / len(chunk)
+        rms = math.sqrt(mean_sq) / 32768.0
+        db = 20.0 * math.log10(max(rms, 1e-5))
+        sec_db.append(db)
+
+    # Avoid very first/last 1 second when enough slack exists to skip fades/bumps.
+    min_start_sec = 1 if total_whole_secs >= window_whole_secs + 3 else 0
+    max_start_sec = total_whole_secs - window_whole_secs
+    if max_start_sec > min_start_sec + 1:
+        max_start_sec -= 1
+
+    overall_sorted = sorted(sec_db[min_start_sec : max_start_sec + window_whole_secs])
+    median_db = overall_sorted[len(overall_sorted) // 2] if overall_sorted else -40.0
+
+    best_start = min_start_sec
+    best_score = float("inf")
+    for start_s in range(min_start_sec, max_start_sec + 1):
+        win = sec_db[start_s : start_s + window_whole_secs]
+        mean_db = sum(win) / len(win)
+        if mean_db < median_db - 6.0 or mean_db < -60.0:
+            continue
+        variance = sum((x - mean_db) ** 2 for x in win) / len(win)
+        peak_jump = max(abs(win[i] - win[i - 1]) for i in range(1, len(win))) if len(win) > 1 else 0.0
+        score = math.sqrt(variance) + 0.35 * peak_jump
+        if score < best_score:
+            best_score = score
+            best_start = start_s
+
+    return float(best_start)
+
+
+def parse_loudnorm_json(stderr_text: str) -> dict[str, str]:
+    match = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", stderr_text, re.DOTALL)
+    if not match:
+        raise RuntimeError("Could not parse loudnorm measurement JSON from FFmpeg output")
+    return json.loads(match.group(0))
+
+
+def process_bed_loop(
+    ffmpeg_bin: str,
+    safe_input: pathlib.Path,
+    output_ogg: pathlib.Path,
+    spec: QuerySpec,
+    tmp_dir: pathlib.Path,
+) -> float:
+    """Extracts a steady 10-14s bed segment, applies a 2s equal-power tail->head crossfade, and normalizes to -22 LUFS."""
+    full_wav = tmp_dir / "bed_full.wav"
+    lead_trim_filter = "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB"
+    try:
+        run_ffmpeg_checked(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(safe_input),
+                "-af",
+                lead_trim_filter,
+                "-ac",
+                str(TARGET_CHANNELS),
+                "-ar",
+                str(TARGET_SAMPLE_RATE),
+                str(full_wav),
+            ]
+        )
+        full_dur = read_wav_duration_seconds(full_wav)
+    except Exception:
+        full_dur = 0.0
+
+    if full_dur < spec.slice_min_duration:
+        run_ffmpeg_checked(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(safe_input),
+                "-ac",
+                str(TARGET_CHANNELS),
+                "-ar",
+                str(TARGET_SAMPLE_RATE),
+                str(full_wav),
+            ]
+        )
+        full_dur = read_wav_duration_seconds(full_wav)
+
+    if full_dur < spec.slice_min_duration:
+        raise RuntimeError(
+            f"Source audio too short for seamless bed loop ({full_dur:.2f}s < {spec.slice_min_duration:.2f}s)"
+        )
+
+    crossfade_sec = spec.crossfade_sec if spec.crossfade_sec > 0.0 else BED_CROSSFADE_SEC
+    max_segment_sec = min(spec.slice_max_duration, BED_MAX_LOOP_SEC + crossfade_sec)
+    segment_sec = min(full_dur, max_segment_sec)
+    start_sec = find_steadiest_window_start(full_wav, segment_sec)
+
+    segment_wav = tmp_dir / "bed_segment.wav"
+    run_ffmpeg_checked(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-loglevel",
+            "error",
+            "-ss",
+            f"{start_sec:.3f}",
+            "-t",
+            f"{segment_sec:.3f}",
+            "-i",
+            str(full_wav),
+            "-ac",
+            str(TARGET_CHANNELS),
+            "-ar",
+            str(TARGET_SAMPLE_RATE),
+            str(segment_wav),
+        ]
+    )
+
+    with wave.open(str(segment_wav), "rb") as wf:
+        seg_samples = wf.getnframes()
+
+    crossfade_samples = int(round(crossfade_sec * TARGET_SAMPLE_RATE))
+    min_loop_samples = int(round(BED_MIN_LOOP_SEC * TARGET_SAMPLE_RATE))
+    if seg_samples < min_loop_samples + crossfade_samples:
+        raise RuntimeError(
+            f"Extracted bed segment too short ({seg_samples / TARGET_SAMPLE_RATE:.2f}s)"
+        )
+
+    # Split [Head: 0..X][Body+Tail: X..N] and crossfade Tail into Head with equal-power qsin curves.
+    looped_wav = tmp_dir / "bed_looped.wav"
+    filter_complex = (
+        f"[0:a]atrim=start_sample={crossfade_samples}:end_sample={seg_samples},asetpts=PTS-STARTPTS[body_tail];"
+        f"[0:a]atrim=start_sample=0:end_sample={crossfade_samples},asetpts=PTS-STARTPTS[head];"
+        f"[body_tail][head]acrossfade=ns={crossfade_samples}:c1=qsin:c2=qsin[looped]"
+    )
+    run_ffmpeg_checked(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(segment_wav),
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "[looped]",
+            "-ac",
+            str(TARGET_CHANNELS),
+            "-ar",
+            str(TARGET_SAMPLE_RATE),
+            str(looped_wav),
+        ]
+    )
+    loop_duration = read_wav_duration_seconds(looped_wav)
+
+    # Two-pass linear loudnorm keeps loop start and end at identical constant gain.
+    measure_proc = run_ffmpeg_checked(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-hide_banner",
+            "-i",
+            str(looped_wav),
+            "-af",
+            f"loudnorm=I={spec.target_lufs:.1f}:TP={spec.target_tp:.1f}:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ]
+    )
+    stats = parse_loudnorm_json(measure_proc.stderr)
+    apply_filter = (
+        f"loudnorm=I={spec.target_lufs:.1f}:TP={spec.target_tp:.1f}:LRA=11:"
+        f"measured_I={stats['input_i']}:measured_LRA={stats['input_lra']}:"
+        f"measured_TP={stats['input_tp']}:measured_thresh={stats['input_thresh']}:"
+        f"offset={stats['target_offset']}:linear=true"
+    )
+    run_ffmpeg_checked(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(looped_wav),
+            "-af",
+            apply_filter,
+            "-ac",
+            str(TARGET_CHANNELS),
+            "-ar",
+            str(TARGET_SAMPLE_RATE),
+            "-c:a",
+            "libvorbis",
+            "-q:a",
+            VORBIS_QUALITY,
+            str(output_ogg),
+        ]
+    )
+    if not output_ogg.is_file() or output_ogg.stat().st_size == 0:
+        raise RuntimeError("Bed loudnorm produced empty OGG output")
+    return loop_duration
 
 
 def process_with_ffmpeg(
@@ -412,6 +699,9 @@ def process_with_ffmpeg(
         if raw_input.resolve() == output_ogg.resolve():
             safe_input = tmp_dir / "source_copy.ogg"
             shutil.copy2(raw_input, safe_input)
+
+        if spec.is_bed:
+            return process_bed_loop(ffmpeg_bin, safe_input, output_ogg, spec, tmp_dir)
 
         tmp_wav = tmp_dir / "trimmed.wav"
 
@@ -603,6 +893,7 @@ def generate_preview_html(
         category = event_key.split("/", 1)[0]
         grouped.setdefault(category, []).extend(targets_by_event[event_key])
 
+    bed_b64_map: dict[str, str] = {}
     sections: list[str] = []
     for category, targets in grouped.items():
         cards: list[str] = []
@@ -619,11 +910,24 @@ def generate_preview_html(
             replace_cmd = f"python tools/sound_pipeline/fetch_sounds.py --only {target.event_key} --offset {next_offset}"
             tier_lufs = f"{int(spec.target_lufs)} LUFS"
 
-            audio_html = (
-                f'<audio controls preload="none" src="{html.escape(rel_audio)}"></audio>'
-                if exists
-                else '<div class="missing">File not generated yet</div>'
-            )
+            if not exists:
+                audio_html = '<div class="missing">File not generated yet</div>'
+            elif spec.is_bed:
+                bed_b64_map[target.asset_name] = base64.b64encode(
+                    target.output_ogg_path.read_bytes()
+                ).decode("ascii")
+                audio_html = (
+                    f'<div class="gapless-player" data-asset="{html.escape(target.asset_name)}" '
+                    f'data-src="{html.escape(rel_audio)}">'
+                    f'<div class="gapless-row">'
+                    f'<button type="button" class="gapless-btn" onclick="toggleBedLoop(this)">&#9654; Play Gapless Loop</button>'
+                    f'<span class="gapless-status">Web Audio PCM loop ready</span>'
+                    f'</div>'
+                    f'<div class="gapless-bar"><div class="gapless-fill"></div></div>'
+                    f'</div>'
+                )
+            else:
+                audio_html = f'<audio controls preload="none" src="{html.escape(rel_audio)}"></audio>'
             link_html = (
                 f'<a href="{html.escape(fs_url)}" target="_blank" rel="noopener">{html.escape(fs_name)}</a>'
                 if fs_url
@@ -647,13 +951,14 @@ def generate_preview_html(
             )
         sections.append(f'<section><h2>{html.escape(category.upper())} ({len(targets)})</h2><div class="grid">{"".join(cards)}</div></section>')
 
+    bed_b64_json = json.dumps(bed_b64_map)
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>AmbientColony Sound Preview</title>
   <style>
-    :root {{ color-scheme: dark; --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; }}
+    :root {{ color-scheme: dark; --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --ok: #3fb950; }}
     body {{ font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }}
     h1 {{ margin-top: 0; }}
     h2 {{ border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 28px; }}
@@ -664,6 +969,14 @@ def generate_preview_html(
     .meta {{ font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
     .meta a {{ color: var(--accent); text-decoration: none; }}
     audio {{ width: 100%; height: 34px; }}
+    .gapless-player {{ display: flex; flex-direction: column; gap: 6px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }}
+    .gapless-row {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+    .gapless-btn {{ background: #21262d; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }}
+    .gapless-btn:hover {{ border-color: var(--accent); }}
+    .gapless-btn.playing {{ background: #1f6feb; border-color: var(--accent); color: #ffffff; }}
+    .gapless-status {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+    .gapless-bar {{ width: 100%; height: 4px; background: #21262d; border-radius: 999px; overflow: hidden; }}
+    .gapless-fill {{ width: 0%; height: 100%; background: var(--ok); transition: none; }}
     .missing {{ font-size: 12px; color: #f85149; padding: 6px 0; }}
     .cmd-row {{ display: flex; gap: 6px; }}
     .cmd-row input {{ flex: 1; background: #0d1117; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: 4px 8px; font-size: 11px; }}
@@ -673,9 +986,112 @@ def generate_preview_html(
 </head>
 <body>
   <h1>AmbientColony CC0 Sound Preview</h1>
-  <p style="color: var(--muted);">Generated from <code>sounds.json</code>. Foley normalized at -16 LUFS; sustained ambience normalized at -22 LUFS.</p>
+  <p style="color: var(--muted);">Generated from <code>sounds.json</code>. Foley normalized at -16 LUFS; sustained ambience &amp; gapless Web Audio beds normalized at -22 LUFS.</p>
   {"".join(sections)}
   <script>
+    const BED_AUDIO_B64 = {bed_b64_json};
+    let audioCtx = null;
+    const bufferCache = new Map();
+    let activePlayback = null;
+
+    function getAudioContext() {{
+      if (!audioCtx) {{
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }}
+      if (audioCtx.state === "suspended") {{
+        return audioCtx.resume().then(() => audioCtx);
+      }}
+      return Promise.resolve(audioCtx);
+    }}
+
+    function decodeBase64ToArrayBuffer(b64) {{
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {{
+        bytes[i] = bin.charCodeAt(i);
+      }}
+      return bytes.buffer;
+    }}
+
+    async function loadBedBuffer(ctx, asset, src) {{
+      if (bufferCache.has(asset)) {{
+        return bufferCache.get(asset);
+      }}
+      const rawBuf = BED_AUDIO_B64[asset]
+        ? decodeBase64ToArrayBuffer(BED_AUDIO_B64[asset])
+        : await fetch(src).then((r) => r.arrayBuffer());
+      const decoded = await ctx.decodeAudioData(rawBuf);
+      bufferCache.set(asset, decoded);
+      return decoded;
+    }}
+
+    function stopActivePlayback() {{
+      if (!activePlayback) return;
+      const prev = activePlayback;
+      activePlayback = null;
+      if (prev.rafId) cancelAnimationFrame(prev.rafId);
+      try {{ prev.source.stop(); }} catch (_) {{}}
+      try {{ prev.source.disconnect(); }} catch (_) {{}}
+      prev.btn.classList.remove("playing");
+      prev.btn.innerHTML = "&#9654; Play Gapless Loop";
+      prev.statusEl.textContent = "Web Audio PCM loop ready";
+      prev.fillEl.style.width = "0%";
+    }}
+
+    async function toggleBedLoop(btn) {{
+      const player = btn.closest(".gapless-player");
+      const asset = player.dataset.asset;
+      const src = player.dataset.src;
+      const statusEl = player.querySelector(".gapless-status");
+      const fillEl = player.querySelector(".gapless-fill");
+
+      if (activePlayback && activePlayback.player === player) {{
+        stopActivePlayback();
+        return;
+      }}
+
+      stopActivePlayback();
+      btn.disabled = true;
+      statusEl.textContent = "Decoding PCM...";
+
+      try {{
+        const ctx = await getAudioContext();
+        const audioBuffer = await loadBedBuffer(ctx, asset, src);
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.loop = true;
+        source.loopStart = 0;
+        source.loopEnd = audioBuffer.duration;
+        source.connect(ctx.destination);
+
+        const startTime = ctx.currentTime;
+        source.start(startTime);
+
+        btn.disabled = false;
+        btn.classList.add("playing");
+        btn.innerHTML = "&#9632; Stop Loop";
+
+        const state = {{ player, btn, statusEl, fillEl, source, startTime, duration: audioBuffer.duration, rafId: 0 }};
+        activePlayback = state;
+
+        const tick = () => {{
+          if (activePlayback !== state) return;
+          const elapsed = Math.max(0, ctx.currentTime - state.startTime);
+          const loopIdx = Math.floor(elapsed / state.duration) + 1;
+          const pos = elapsed % state.duration;
+          const pct = (pos / state.duration) * 100;
+          fillEl.style.width = pct.toFixed(1) + "%";
+          statusEl.textContent = `Loop #${{loopIdx}} · ${{pos.toFixed(2)}}s / ${{state.duration.toFixed(2)}}s`;
+          state.rafId = requestAnimationFrame(tick);
+        }};
+        state.rafId = requestAnimationFrame(tick);
+      }} catch (err) {{
+        btn.disabled = false;
+        statusEl.textContent = "Error: " + (err && err.message ? err.message : err);
+      }}
+    }}
+
     function copyCmd(btn) {{
       const input = btn.previousElementSibling;
       navigator.clipboard.writeText(input.value);
@@ -711,6 +1127,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Re-normalize existing sustained ambience .ogg files to -22 LUFS locally without network calls.",
     )
+    parser.add_argument(
+        "--beds",
+        action="store_true",
+        help="Select only seamless ambient bed events (bed/*).",
+    )
     return parser.parse_args()
 
 
@@ -745,7 +1166,7 @@ def rebalance_existing_ambience(
             if not source_file.is_file():
                 continue
             try:
-                dur = process_with_ffmpeg(ffmpeg_bin, source_file, target.output_ogg_path, spec.slice_max_duration)
+                dur = process_with_ffmpeg(ffmpeg_bin, source_file, target.output_ogg_path, spec)
                 if target.asset_name in metadata:
                     metadata[target.asset_name]["processed_duration"] = round(dur, 3)
                     metadata[target.asset_name]["target_lufs"] = spec.target_lufs
@@ -777,6 +1198,8 @@ def main() -> int:
             print(f"Error: unknown event key(s) {unknown}. Check sounds.json.", file=sys.stderr)
             return 1
         selected_events = list(dict.fromkeys(args.only))
+    elif args.beds:
+        selected_events = sorted(k for k in targets_by_event if CURATED_QUERIES[k].is_bed)
     elif args.rebalance_ambience:
         selected_events = []
     else:
@@ -836,7 +1259,12 @@ def main() -> int:
 
         spec = CURATED_QUERIES[event_key]
         try:
-            candidates, trace_notes = search_freesound_cascade(api_key, spec, needed=len(pending), offset=args.offset)
+            if spec.pinned_id is not None and len(pending) == 1 and args.offset == 0:
+                pinned_item = fetch_freesound_by_id(api_key, spec.pinned_id)
+                candidates = [pinned_item]
+                trace_notes = [f"pinned #{spec.pinned_id}"]
+            else:
+                candidates, trace_notes = search_freesound_cascade(api_key, spec, needed=len(pending), offset=args.offset)
         except urllib.error.HTTPError as exc:
             reason = f"{event_key}: HTTP {exc.code} during Freesound search ({exc.reason})"
             failure_reasons.append(reason)

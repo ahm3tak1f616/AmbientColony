@@ -382,14 +382,61 @@
   "event/colony_bell": {
     "subtitle": "subtitles.ambientcolony.event.colony_bell",
     "sounds": [
-      { "name": "ambientcolony:event/colony_bell_1", "stream": false, "attenuation_distance": 80 },
-      { "name": "ambientcolony:event/colony_bell_2", "stream": false, "attenuation_distance": 80 }
+      { "name": "ambientcolony:event/colony_bell_1", "stream": false, "attenuation_distance": 96 }
     ]
   },
   "event/raid_horn": {
     "subtitle": "subtitles.ambientcolony.event.raid_horn",
     "sounds": [
-      { "name": "ambientcolony:event/raid_horn_1", "stream": false, "attenuation_distance": 80 }
+      { "name": "ambientcolony:event/raid_horn_1", "stream": false, "attenuation_distance": 96 }
+    ]
+  },
+  "bed/tavern_chatter_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.tavern_chatter_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/tavern_chatter_bed", "stream": false, "attenuation_distance": 24 }
+    ]
+  },
+  "bed/study_murmur_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.study_murmur_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/study_murmur_bed", "stream": false, "attenuation_distance": 12 }
+    ]
+  },
+  "bed/forge_roar_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.forge_roar_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/forge_roar_bed", "stream": false, "attenuation_distance": 24 }
+    ]
+  },
+  "bed/hearth_loop_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.hearth_loop_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/hearth_loop_bed", "stream": false, "attenuation_distance": 24 }
+    ]
+  },
+  "bed/cauldron_simmer_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.cauldron_simmer_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/cauldron_simmer_bed", "stream": false, "attenuation_distance": 12 }
+    ]
+  },
+  "bed/bees_buzz_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.bees_buzz_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/bees_buzz_bed", "stream": false, "attenuation_distance": 12 }
+    ]
+  },
+  "bed/arcane_hum_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.arcane_hum_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/arcane_hum_bed", "stream": false, "attenuation_distance": 12 }
+    ]
+  },
+  "bed/town_bustle_bed": {
+    "subtitle": "subtitles.ambientcolony.bed.town_bustle_bed",
+    "sounds": [
+      { "name": "ambientcolony:bed/town_bustle_bed", "stream": false, "attenuation_distance": 16 }
     ]
   }
 }

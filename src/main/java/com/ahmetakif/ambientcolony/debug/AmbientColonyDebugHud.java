@@ -91,12 +91,14 @@ public final class AmbientColonyDebugHud {
                 activeVoices,
                 maxVoices
         ));
+        lines.add(director.getBedDebugSummary().formatSummaryLine());
         lines.add(String.format(
                 Locale.ROOT,
                 "Time: %s | Weather: %s",
                 timeWindow,
                 weather
         ));
+        int recentHeaderIndex = lines.size();
         lines.add("Recent Sounds:");
 
         List<AudioDirector.PlayedSoundRecord> recent = snapshot.recentSounds();
@@ -136,7 +138,7 @@ public final class AmbientColonyDebugHud {
             int color;
             if (i == 0) {
                 color = HEADER_COLOR;
-            } else if (i == 3 || (recent.isEmpty() && i == 4)) {
+            } else if (i == recentHeaderIndex || (recent.isEmpty() && i == recentHeaderIndex + 1)) {
                 color = MUTED_COLOR;
             } else {
                 color = TEXT_COLOR;

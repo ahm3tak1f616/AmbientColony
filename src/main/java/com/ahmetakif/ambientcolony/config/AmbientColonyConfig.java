@@ -119,9 +119,12 @@ public final class AmbientColonyConfig {
     public static final class General {
         public final ModConfigSpec.BooleanValue enabled;
         public final ModConfigSpec.DoubleValue masterVolume;
+        public final ModConfigSpec.DoubleValue ambientBedVolume;
+        public final ModConfigSpec.DoubleValue townAmbienceVolume;
         public final ModConfigSpec.DoubleValue cooldownMultiplier;
         public final ModConfigSpec.EnumValue<SoundChannel> soundChannel;
         public final ModConfigSpec.IntValue maxConcurrentSounds;
+        public final ModConfigSpec.IntValue maxConcurrentBeds;
         public final ModConfigSpec.IntValue scanIntervalTicks;
         public final ModConfigSpec.IntValue maxScanRadius;
 
@@ -136,6 +139,14 @@ public final class AmbientColonyConfig {
                     .comment("Master volume multiplier applied to all AmbientColony sounds.")
                     .defineInRange("masterVolume", 1.0, 0.0, 2.0);
 
+            ambientBedVolume = builder
+                    .comment("Volume multiplier for continuous looping building ambience loops.")
+                    .defineInRange("ambientBedVolume", 1.0, 0.0, 2.0);
+
+            townAmbienceVolume = builder
+                    .comment("Volume multiplier for the non-positional colony-wide settlement bustle ambience.")
+                    .defineInRange("townAmbienceVolume", 1.0, 0.0, 2.0);
+
             cooldownMultiplier = builder
                     .comment("Global cooldown scalar applied to building foley pacing (<1.0 = livelier, >1.0 = sparser).")
                     .defineInRange("cooldownMultiplier", 1.0, 0.25, 4.0);
@@ -147,6 +158,10 @@ public final class AmbientColonyConfig {
             maxConcurrentSounds = builder
                     .comment("Maximum number of simultaneous AmbientColony sound instances.")
                     .defineInRange("maxConcurrentSounds", 8, 1, 16);
+
+            maxConcurrentBeds = builder
+                    .comment("Maximum number of simultaneous continuous building ambient loops (excludes town ambience).")
+                    .defineInRange("maxConcurrentBeds", 3, 0, 8);
 
             scanIntervalTicks = builder
                     .comment("Interval in client ticks between colony acoustic scans.")

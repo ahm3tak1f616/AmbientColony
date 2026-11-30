@@ -69,8 +69,12 @@ public final class AmbientColonyCommands {
         AmbientColonyConfig.GENERAL.enabled.save();
 
         AudioDirector director = AmbientColonyMod.getAudioDirector();
-        if (!nextEnabled && director != null) {
-            director.stopAllSounds();
+        if (director != null) {
+            if (!nextEnabled) {
+                director.stopAllSounds();
+            } else {
+                director.onConfigChanged();
+            }
         }
 
         context.getSource().sendSuccess(
@@ -95,6 +99,11 @@ public final class AmbientColonyCommands {
         double value = DoubleArgumentType.getDouble(context, "value");
         AmbientColonyConfig.GENERAL.masterVolume.set(value);
         AmbientColonyConfig.GENERAL.masterVolume.save();
+
+        AudioDirector director = AmbientColonyMod.getAudioDirector();
+        if (director != null) {
+            director.onConfigChanged();
+        }
 
         int percent = (int) Math.round(value * 100.0);
         context.getSource().sendSuccess(
@@ -133,6 +142,12 @@ public final class AmbientColonyCommands {
                 maxVoices,
                 channel.name()
         )).withStyle(ChatFormatting.GREEN), false);
+
+        String bedSummaryLine = "  " + director.getBedDebugSummary().formatSummaryLine();
+        context.getSource().sendSuccess(
+                () -> Component.literal(bedSummaryLine).withStyle(ChatFormatting.GRAY),
+                false
+        );
 
         List<AudioDirector.PlayedSoundRecord> recent = snapshot.recentSounds();
         if (recent.isEmpty()) {

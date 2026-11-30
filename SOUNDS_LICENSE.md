@@ -4,6 +4,14 @@ All custom `.ogg` sound assets used by AmbientColony are sourced from [Freesound
 
 | Mod Asset Path | Event Key | Freesound ID | Title | Author | License | Source URL |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
+| `ambientcolony:bed/arcane_hum_bed` | `bed/arcane_hum_bed` | 670641 | Humming Magical Orb | SnowFightStudios | CC0 1.0 | https://freesound.org/people/SnowFightStudios/sounds/670641/ |
+| `ambientcolony:bed/bees_buzz_bed` | `bed/bees_buzz_bed` | 792372 | Bees_flying_beehive | Nililh | CC0 1.0 | https://freesound.org/people/Nililh/sounds/792372/ |
+| `ambientcolony:bed/cauldron_simmer_bed` | `bed/cauldron_simmer_bed` | 124584 | simmering-sauce.aif | alienistcog | CC0 1.0 | https://freesound.org/people/alienistcog/sounds/124584/ |
+| `ambientcolony:bed/forge_roar_bed` | `bed/forge_roar_bed` | 395873 | Ntg3 flame in furnace.wav | jokallset | CC0 1.0 | https://freesound.org/people/jokallset/sounds/395873/ |
+| `ambientcolony:bed/hearth_loop_bed` | `bed/hearth_loop_bed` | 770108 | Fire - Chimney / Stove | Vrymaa | CC0 1.0 | https://freesound.org/people/Vrymaa/sounds/770108/ |
+| `ambientcolony:bed/study_murmur_bed` | `bed/study_murmur_bed` | 258094 | classroom_ambiance.wav | joedeshon | CC0 1.0 | https://freesound.org/people/joedeshon/sounds/258094/ |
+| `ambientcolony:bed/tavern_chatter_bed` | `bed/tavern_chatter_bed` | 766658 | murmuring | blaastaal | CC0 1.0 | https://freesound.org/people/blaastaal/sounds/766658/ |
+| `ambientcolony:bed/town_bustle_bed` | `bed/town_bustle_bed` | 249760 | 140821_DubrownikPlaza_F.wav | blaukreuz | CC0 1.0 | https://freesound.org/people/blaukreuz/sounds/249760/ |
 | `ambientcolony:civic/glass_vial_1` | `civic/glass_vial` | 348958 | Wooden stick and glass.wav | abstraktgeneriert | CC0 1.0 | https://freesound.org/people/abstraktgeneriert/sounds/348958/ |
 | `ambientcolony:civic/glass_vial_2` | `civic/glass_vial` | 452843 | Bottles clinking.mp3 | mikepaulvox | CC0 1.0 | https://freesound.org/people/mikepaulvox/sounds/452843/ |
 | `ambientcolony:civic/grave_shovel_1` | `civic/grave_shovel` | 707536 | Shovel in dirt (calm).wav | LiezelDippenaar | CC0 1.0 | https://freesound.org/people/LiezelDippenaar/sounds/707536/ |
@@ -62,7 +70,6 @@ All custom `.ogg` sound assets used by AmbientColony are sourced from [Freesound
 | `ambientcolony:craft/wood_hammer_2` | `craft/wood_hammer` | 707525 | Hammer hitting nail.wav | LiezelDippenaar | CC0 1.0 | https://freesound.org/people/LiezelDippenaar/sounds/707525/ |
 | `ambientcolony:craft/wood_hammer_3` | `craft/wood_hammer` | 708024 | Hammering Nail Into Wall | Soup_UnderScore | CC0 1.0 | https://freesound.org/people/Soup_UnderScore/sounds/708024/ |
 | `ambientcolony:event/colony_bell_1` | `event/colony_bell` | 578543 | Church Bell 1 | nomiqbomi | CC0 1.0 | https://freesound.org/people/nomiqbomi/sounds/578543/ |
-| `ambientcolony:event/colony_bell_2` | `event/colony_bell` | 451731 | City Ambience with distant church bells | florianreichelt | CC0 1.0 | https://freesound.org/people/florianreichelt/sounds/451731/ |
 | `ambientcolony:event/raid_horn_1` | `event/raid_horn` | 473601 | war_horn.wav | CZghost | CC0 1.0 | https://freesound.org/people/CZghost/sounds/473601/ |
 | `ambientcolony:gathering/axe_chop_1` | `gathering/axe_chop` | 737536 | Gripping the hilt of a weapon | Nalgotico | CC0 1.0 | https://freesound.org/people/Nalgotico/sounds/737536/ |
 | `ambientcolony:gathering/axe_chop_2` | `gathering/axe_chop` | 386223 | Wood - Chopping 1 | ldezem | CC0 1.0 | https://freesound.org/people/ldezem/sounds/386223/ |

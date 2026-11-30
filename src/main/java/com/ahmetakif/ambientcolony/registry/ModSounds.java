@@ -93,6 +93,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> EVENT_COLONY_BELL = registerVariableRange("event/colony_bell");
     public static final DeferredHolder<SoundEvent, SoundEvent> EVENT_RAID_HORN = registerVariableRange("event/raid_horn");
 
+    // Seamless Ambient Beds (8)
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_TAVERN_CHATTER_BED = registerVariableRange("bed/tavern_chatter_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_STUDY_MURMUR_BED = registerVariableRange("bed/study_murmur_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_FORGE_ROAR_BED = registerVariableRange("bed/forge_roar_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_HEARTH_LOOP_BED = registerVariableRange("bed/hearth_loop_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_CAULDRON_SIMMER_BED = registerVariableRange("bed/cauldron_simmer_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_BEES_BUZZ_BED = registerVariableRange("bed/bees_buzz_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_ARCANE_HUM_BED = registerVariableRange("bed/arcane_hum_bed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BED_TOWN_BUSTLE_BED = registerVariableRange("bed/town_bustle_bed");
+
     private ModSounds() {
     }
 

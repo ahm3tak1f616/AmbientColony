@@ -18,6 +18,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -45,6 +46,7 @@ public class AmbientColonyMod {
                 (container, parent) -> new AmbientColonyConfigScreen(parent, profileRegistry)
         );
         modEventBus.addListener(AmbientColonyMod::onConfigReloading);
+        modEventBus.addListener(AmbientColonyMod::onSoundEngineLoad);
 
         audioDirector = new AudioDirector(
                 profileRegistry,
@@ -64,8 +66,20 @@ public class AmbientColonyMod {
         if (event.getConfig().getSpec() != AmbientColonyConfig.SPEC) {
             return;
         }
-        if (!AmbientColonyConfig.GENERAL.enabled.get() && audioDirector != null) {
-            Minecraft.getInstance().execute(audioDirector::stopAllSounds);
+        if (audioDirector != null) {
+            Minecraft.getInstance().execute(audioDirector::onConfigChanged);
+        }
+    }
+
+    private static void onSoundEngineLoad(SoundEngineLoadEvent event) {
+        if (audioDirector == null) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.isSameThread()) {
+            audioDirector.onResourceReload();
+        } else {
+            minecraft.execute(audioDirector::onResourceReload);
         }
     }
 

@@ -10,8 +10,8 @@ Positional client-side soundscapes for MineColonies settlements: workshops hamme
 
 |                                                                                                                                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <h3>🔨 Citizen-gated workshop audio</h3>Covers <strong>52 functional MineColonies buildings</strong> across <strong>55 sound events</strong> and <strong>118 CC0 mono sounds</strong>. Sounds only play when citizens are actually present and working — stationary worksite foley stops while builders or miners are walking in transit, and couriers emit crate foley on the move. | <h3>📈 Acoustic growth from level 1 to 5</h3>Every building evolves as you upgrade it: level 1 huts start with sparse base foley, level 3 unlocks intermediate tools and soft chatter, and level 5 introduces master-tier craft, heavy anvils, large saws, or lively evening lute strums.                                                                                               |
-| <h3>🔔 Colony bells &amp; raid readiness</h3>Town Halls ring morning and evening colony bells, and the nearest guard building blows a raid horn when an attack begins. During raids, military buildings stay active, gain a <strong>0.65x tempo boost</strong>, and add active combat clashes while civilian workers shelter quietly.                                                | <h3>🎧 Built for modded audio</h3>Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>80</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, and uses <code>"stream": false</code> so it never touches AmbientSounds' streaming channels. |
+| <h3>🔨 Citizen-gated workshop audio</h3>Covers <strong>52 functional MineColonies buildings</strong> across <strong>63 sound events</strong> and <strong>125 CC0 mono sounds</strong>. One-shot foley only plays when citizens are actually present and working — stationary worksite foley stops while builders or miners are walking in transit, and couriers emit crate foley on the move. | <h3>🌊 Continuous ambient loops &amp; town bustle</h3>New in <strong>1.1.0</strong>: <strong>8 seamless 12s ambient loops</strong> layer warmth beneath one-shots — occupancy-scaled tavern and study murmurs, crackling hearths, roaring forges, simmering cauldrons, buzzing apiaries, arcane hums, late-night quiet hours, and progressive colony-wide town ambience with local density gating and indoor muffling. |
+| <h3>🔔 Belfry bells &amp; raid readiness</h3>Town Halls ring multi-toll morning (2 chimes) and evening (3 chimes) bells from an open-air belfry anchor above the roof, and guard buildings blow a raid horn when attacks begin. During raids, military buildings stay active with a <strong>0.65x tempo boost</strong> while civilian loops and workers shelter quietly. | <h3>🎧 Built for modded audio</h3>Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>96</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, uses <code>"stream": false</code> for zero streaming-channel contention, and fades smoothly without pausing/unpausing snaps. |
 
 ## Install
 
@@ -23,7 +23,7 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | <strong>1.20.1</strong> | Forge              | 17   | <code>-1.20.1-forge.jar</code>    | Planned   |
 
 1. Install **NeoForge 21.1.268+** and **MineColonies** for Minecraft 1.21.1.
-2. Drop the matching JAR (e.g., `ambientcolony-1.0.2-1.21.1-neoforge.jar`) into your client's `mods/` folder.
+2. Drop the matching JAR (e.g., `ambientcolony-1.1.0-1.21.1-neoforge.jar`) into your client's `mods/` folder.
 3. Launch the game and walk through your colony.
 
 **Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, NeoForge cleanly skips loading it with zero server impact.
@@ -32,8 +32,8 @@ Choose the jar that matches **both** your Minecraft version and loader:
 
 Open **Mods → AmbientColony → Config** in-game, or edit `config/ambientcolony-client.toml`:
 
-- **General:** `enabled`, `masterVolume`, `cooldownMultiplier` (`0.25`–`4.0`), `soundChannel` (`BLOCKS` by default so lowering Minecraft's Ambient slider for AmbientSounds does not mute colony workshops), `maxConcurrentSounds`, `scanIntervalTicks`, `maxScanRadius`.
-- **Category Volumes:** independent `0.0`–`2.0` sliders for `craft`, `military`, `social`, `agriculture`, `gathering`, `civic`, and `event`.
+- **General:** `enabled`, `masterVolume`, `cooldownMultiplier` (`0.25`–`4.0`), `soundChannel` (`BLOCKS` by default so lowering Minecraft's Ambient slider for AmbientSounds/MAtmos does not mute colony workshops), `maxConcurrentSounds` (`8` by default for one-shots), `maxConcurrentBeds` (**Max Ambient Loops**, `3` by default for building loops), `scanIntervalTicks`, `maxScanRadius`.
+- **Volumes:** independent `0.0`–`2.0` sliders for category foley (`craft`, `military`, `social`, `agriculture`, `gathering`, `civic`, `event`) plus **Building Ambience** (`ambientBedVolume`) and **Town Ambience** (`townAmbienceVolume`).
 - **Realism & Filters:** `requireActiveCitizen`, `scaleWithBuildingLevel`, `enableColonyBells`, `enableRaidHorn`, `disabledBuildings`, and `disabledSounds`.
 - **Debug & Overlay:** `showDebugHud` and `debugLogging`.
 
@@ -43,9 +43,9 @@ All commands run strictly on the client:
 
 - `/ambientcolony toggle` — Enable or disable AmbientColony and immediately stop active voices.
 - `/ambientcolony volume [value]` — Show or set `masterVolume` (`0.0`–`2.0`, e.g., `0.85`).
-- `/ambientcolony status` — Print active colony, candidate count, active voice budget, mixer channel, and pacing.
+- `/ambientcolony status` — Print active colony, candidate count, active voice and loop/town ambience summary (`Loops: ... | Town: ...`), mixer channel, and pacing.
 - `/ambientcolony hud` — Toggle the compact top-left diagnostic HUD overlay (persisted in `showDebugHud`).
-- `/ambientcolony play <sound_path>` — Audition any of the 55 registered sound events with tab-completion (e.g., `/ambientcolony play craft/anvil_hit_light`).
+- `/ambientcolony play <sound_path>` — Audition any of the 63 registered sound events with tab-completion (e.g., `/ambientcolony play craft/anvil_hit_light`).
 
 ## Modpack & Resource Pack Customization
 
@@ -78,8 +78,8 @@ To replace sounds via a resource pack, override entries under `assets/ambientcol
 | Mod                                                   | Status     | Notes                                                                                                                         |
 | ----------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | <strong>MineColonies</strong>                         | Required   | Provides client colony, building, and citizen views.                                                                          |
-| <strong>Sound Physics Remastered / Perfected</strong> | Compatible | Uses mono 3D non-relative <code>SoundInstance</code>s with linear attenuation and per-tier <code>attenuation_distance</code>. |
-| <strong>AmbientSounds</strong>                        | Compatible | Uses <code>"stream": false</code> (zero OpenAL streaming channels) and defaults to the <code>BLOCKS</code> mixer channel.     |
+| <strong>Sound Physics Remastered / Perfected</strong> | Compatible | Uses mono 3D non-relative <code>SoundInstance</code>s with linear attenuation, stable building anchors, open-air belfry bells, and per-tier <code>attenuation_distance</code>. |
+| <strong>AmbientSounds / MAtmos</strong>                 | Compatible | Uses <code>"stream": false</code> (zero OpenAL streaming channels) and defaults to the <code>BLOCKS</code> mixer channel so environment ambience sliders never mute colony audio. |
 | <strong>Configured / Catalogue</strong>               | Compatible | Uses standard NeoForge <code>ModConfigSpec</code> and <code>IConfigScreenFactory</code>.                                      |
 
 ## Help and support

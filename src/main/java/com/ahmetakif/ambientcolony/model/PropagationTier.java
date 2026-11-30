@@ -19,7 +19,7 @@ public enum PropagationTier {
     /**
      * Colony-wide signals such as town hall bells and guard tower raid horns.
      */
-    COLONY_WIDE(80, 1.0f, 1.25f);
+    COLONY_WIDE(96, 1.05f, 1.15f);
 
     private final int attenuationDistance;
     private final float defaultMinVolume;

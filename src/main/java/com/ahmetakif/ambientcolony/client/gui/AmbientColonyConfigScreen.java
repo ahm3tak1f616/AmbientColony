@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 public class AmbientColonyConfigScreen extends Screen {
-    private static final int MAX_PANEL_HEIGHT = 260;
+    private static final int MAX_PANEL_HEIGHT = 296;
+    private static final int ROW_STRIDE = 22;
+    private static final int AMBIENCE_GROUP_GAP = 6;
     private static final String[] CATEGORIES = {"general", "categories", "realism", "debug"};
 
     private final Screen parentScreen;
@@ -48,9 +50,12 @@ public class AmbientColonyConfigScreen extends Screen {
 
         toggles.put("enabled", AmbientColonyConfig.GENERAL.enabled.get());
         numbers.put("masterVolume", toPercentString(AmbientColonyConfig.GENERAL.masterVolume.get()));
+        numbers.put("ambientBedVolume", toPercentString(AmbientColonyConfig.GENERAL.ambientBedVolume.get()));
+        numbers.put("townAmbienceVolume", toPercentString(AmbientColonyConfig.GENERAL.townAmbienceVolume.get()));
         numbers.put("cooldownMultiplier", BigDecimal.valueOf(AmbientColonyConfig.GENERAL.cooldownMultiplier.get()).stripTrailingZeros().toPlainString());
         soundChannel = AmbientColonyConfig.GENERAL.soundChannel.get();
         numbers.put("maxConcurrentSounds", String.valueOf(AmbientColonyConfig.GENERAL.maxConcurrentSounds.get()));
+        numbers.put("maxConcurrentBeds", String.valueOf(AmbientColonyConfig.GENERAL.maxConcurrentBeds.get()));
         numbers.put("scanIntervalTicks", String.valueOf(AmbientColonyConfig.GENERAL.scanIntervalTicks.get()));
         numbers.put("maxScanRadius", String.valueOf(AmbientColonyConfig.GENERAL.maxScanRadius.get()));
 
@@ -107,6 +112,7 @@ public class AmbientColonyConfigScreen extends Screen {
         left = Math.max(12, (width - 384) / 2);
         contentWidth = width - left * 2;
         int panelHeight = switch (category) {
+            case 0 -> 268;
             case 2 -> 214;
             case 3 -> 140;
             default -> MAX_PANEL_HEIGHT;
@@ -134,8 +140,9 @@ public class AmbientColonyConfigScreen extends Screen {
                 number("cooldownMultiplier", 2);
                 channelCycle();
                 number("maxConcurrentSounds", 4);
-                number("scanIntervalTicks", 5);
-                number("maxScanRadius", 6);
+                number("maxConcurrentBeds", 5);
+                number("scanIntervalTicks", 6);
+                number("maxScanRadius", 7);
             }
             case 1 -> {
                 number("craft", 0);
@@ -145,6 +152,8 @@ public class AmbientColonyConfigScreen extends Screen {
                 number("gathering", 4);
                 number("civic", 5);
                 number("event", 6);
+                number("ambientBedVolume", 7);
+                number("townAmbienceVolume", 8);
             }
             case 2 -> {
                 toggle("requireActiveCitizen", 0);
@@ -218,9 +227,12 @@ public class AmbientColonyConfigScreen extends Screen {
     private void restoreDefaults() {
         toggles.put("enabled", AmbientColonyConfig.GENERAL.enabled.getDefault());
         numbers.put("masterVolume", toPercentString(AmbientColonyConfig.GENERAL.masterVolume.getDefault()));
+        numbers.put("ambientBedVolume", toPercentString(AmbientColonyConfig.GENERAL.ambientBedVolume.getDefault()));
+        numbers.put("townAmbienceVolume", toPercentString(AmbientColonyConfig.GENERAL.townAmbienceVolume.getDefault()));
         numbers.put("cooldownMultiplier", BigDecimal.valueOf(AmbientColonyConfig.GENERAL.cooldownMultiplier.getDefault()).stripTrailingZeros().toPlainString());
         soundChannel = AmbientColonyConfig.GENERAL.soundChannel.getDefault();
         numbers.put("maxConcurrentSounds", String.valueOf(AmbientColonyConfig.GENERAL.maxConcurrentSounds.getDefault()));
+        numbers.put("maxConcurrentBeds", String.valueOf(AmbientColonyConfig.GENERAL.maxConcurrentBeds.getDefault()));
         numbers.put("scanIntervalTicks", String.valueOf(AmbientColonyConfig.GENERAL.scanIntervalTicks.getDefault()));
         numbers.put("maxScanRadius", String.valueOf(AmbientColonyConfig.GENERAL.maxScanRadius.getDefault()));
 
@@ -246,8 +258,13 @@ public class AmbientColonyConfigScreen extends Screen {
         boxes.clear();
     }
 
+    private int rowY(int row) {
+        int extraGap = (category == 1 && row >= 7) ? AMBIENCE_GROUP_GAP : 0;
+        return top + 58 + row * ROW_STRIDE + extraGap;
+    }
+
     private void number(String key, int row) {
-        EditBox box = new EditBox(font, left + contentWidth - 98, top + 58 + row * 24, 64, 20, label(key));
+        EditBox box = new EditBox(font, left + contentWidth - 98, rowY(row), 64, 20, label(key));
         box.setMaxLength(16);
         box.setValue(numbers.get(key));
         box.setTooltip(Tooltip.create(tooltip(key)));
@@ -267,7 +284,7 @@ public class AmbientColonyConfigScreen extends Screen {
         addRenderableWidget(Button.builder(toggleLabel(key), button -> {
             toggles.put(key, !toggles.get(key));
             button.setMessage(toggleLabel(key));
-        }).bounds(left + contentWidth - 98, top + 58 + row * 24, 64, 20)
+        }).bounds(left + contentWidth - 98, rowY(row), 64, 20)
                 .tooltip(Tooltip.create(tooltip(key))).build());
     }
 
@@ -276,7 +293,7 @@ public class AmbientColonyConfigScreen extends Screen {
             AmbientColonyConfig.SoundChannel[] values = AmbientColonyConfig.SoundChannel.values();
             soundChannel = values[(soundChannel.ordinal() + 1) % values.length];
             button.setMessage(Component.literal(soundChannel.name()));
-        }).bounds(left + contentWidth - 98, top + 58 + 3 * 24, 64, 20)
+        }).bounds(left + contentWidth - 98, rowY(3), 64, 20)
                 .tooltip(Tooltip.create(tooltip("soundChannel"))).build());
     }
 
@@ -295,10 +312,12 @@ public class AmbientColonyConfigScreen extends Screen {
                 return false;
             }
             return switch (key) {
-                case "masterVolume", "craft", "military", "social", "agriculture", "gathering", "civic", "event" ->
+                case "masterVolume", "ambientBedVolume", "townAmbienceVolume",
+                     "craft", "military", "social", "agriculture", "gathering", "civic", "event" ->
                         v >= 0.0 && v <= 200.0;
                 case "cooldownMultiplier" -> v >= 0.25 && v <= 4.0;
                 case "maxConcurrentSounds" -> v == Math.rint(v) && v >= 1 && v <= 16;
+                case "maxConcurrentBeds" -> v == Math.rint(v) && v >= 0 && v <= 8;
                 case "scanIntervalTicks" -> v == Math.rint(v) && v >= 10 && v <= 100;
                 case "maxScanRadius" -> v == Math.rint(v) && v >= 16 && v <= 96;
                 default -> false;
@@ -335,9 +354,12 @@ public class AmbientColonyConfigScreen extends Screen {
         boolean enabled = toggles.get("enabled");
         AmbientColonyConfig.GENERAL.enabled.set(enabled);
         AmbientColonyConfig.GENERAL.masterVolume.set(percentValue("masterVolume"));
+        AmbientColonyConfig.GENERAL.ambientBedVolume.set(percentValue("ambientBedVolume"));
+        AmbientColonyConfig.GENERAL.townAmbienceVolume.set(percentValue("townAmbienceVolume"));
         AmbientColonyConfig.GENERAL.cooldownMultiplier.set(value("cooldownMultiplier"));
         AmbientColonyConfig.GENERAL.soundChannel.set(soundChannel);
         AmbientColonyConfig.GENERAL.maxConcurrentSounds.set((int) value("maxConcurrentSounds"));
+        AmbientColonyConfig.GENERAL.maxConcurrentBeds.set((int) value("maxConcurrentBeds"));
         AmbientColonyConfig.GENERAL.scanIntervalTicks.set((int) value("scanIntervalTicks"));
         AmbientColonyConfig.GENERAL.maxScanRadius.set((int) value("maxScanRadius"));
 
@@ -360,8 +382,12 @@ public class AmbientColonyConfigScreen extends Screen {
         AmbientColonyConfig.DEBUG.debugLogging.set(toggles.get("debugLogging"));
         AmbientColonyConfig.SPEC.save();
 
-        if (!enabled && AmbientColonyMod.getAudioDirector() != null) {
-            AmbientColonyMod.getAudioDirector().stopAllSounds();
+        if (AmbientColonyMod.getAudioDirector() != null) {
+            if (!enabled) {
+                AmbientColonyMod.getAudioDirector().stopAllSounds();
+            } else {
+                AmbientColonyMod.getAudioDirector().onConfigChanged();
+            }
         }
         onClose();
     }
@@ -381,9 +407,12 @@ public class AmbientColonyConfigScreen extends Screen {
         return switch (category) {
             case 0 -> new String[]{
                     "enabled", "masterVolume", "cooldownMultiplier", "soundChannel",
-                    "maxConcurrentSounds", "scanIntervalTicks", "maxScanRadius"
+                    "maxConcurrentSounds", "maxConcurrentBeds", "scanIntervalTicks", "maxScanRadius"
             };
-            case 1 -> new String[]{"craft", "military", "social", "agriculture", "gathering", "civic", "event"};
+            case 1 -> new String[]{
+                    "craft", "military", "social", "agriculture", "gathering", "civic", "event",
+                    "ambientBedVolume", "townAmbienceVolume"
+            };
             case 2 -> new String[]{"requireActiveCitizen", "scaleWithBuildingLevel", "enableColonyBells", "enableRaidHorn"};
             default -> new String[]{"showDebugHud", "debugLogging"};
         };
@@ -394,8 +423,11 @@ public class AmbientColonyConfigScreen extends Screen {
         graphics.drawString(font, title, width / 2 - font.width(title) / 2, top + 10, 0x303030, false);
         String[] keys = currentRowKeys();
         for (int row = 0; row < keys.length; row++) {
-            int y = top + 58 + row * 24;
-            graphics.fill(left - 3, y - 2, left + contentWidth + 3, y + 22, row % 2 == 0 ? 0xFFB5B5B5 : 0xFFBCBCBC);
+            int y = rowY(row);
+            if (category == 1 && row == 7) {
+                graphics.fill(left - 3, y - 4, left + contentWidth + 3, y - 3, 0xFF707070);
+            }
+            graphics.fill(left - 3, y - 1, left + contentWidth + 3, y + 21, row % 2 == 0 ? 0xFFB5B5B5 : 0xFFBCBCBC);
             if (!boxes.containsKey(keys[row])) {
                 String name = font.plainSubstrByWidth(label(keys[row]).getString(), contentWidth - 110);
                 graphics.drawString(font, name, left + 3, y + 6, 0x303030, false);
@@ -410,7 +442,8 @@ public class AmbientColonyConfigScreen extends Screen {
             String name = label(key).getString();
             graphics.drawString(font, font.plainSubstrByWidth(name, box.getX() - left - 10), left + 3, box.getY() + 6, 0x303030, false);
             Component unit = switch (key) {
-                case "masterVolume", "craft", "military", "social", "agriculture", "gathering", "civic", "event" ->
+                case "masterVolume", "ambientBedVolume", "townAmbienceVolume",
+                     "craft", "military", "social", "agriculture", "gathering", "civic", "event" ->
                         Component.literal("%");
                 case "cooldownMultiplier" -> Component.literal("x");
                 case "scanIntervalTicks" -> Component.translatable("ambientcolony.gui.unit.ticks");

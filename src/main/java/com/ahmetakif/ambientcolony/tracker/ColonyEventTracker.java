@@ -33,26 +33,39 @@ public class ColonyEventTracker {
     private static final long EVENING_BELL_START_TICK = 12000L;
     private static final long EVENING_BELL_END_TICK = 12120L;
     private static final long NIGHT_START_TICK = 13000L;
+    private static final long LATE_NIGHT_START_TICK = 15500L;
     private static final long NIGHT_END_TICK = 23000L;
 
     private static final long BELL_COOLDOWN_TICKS = 1200L;
     private static final long RAID_HORN_COOLDOWN_TICKS = 1200L;
     private static final float RAIN_VOLUME_FACTOR = 0.5f;
 
+    private static final int MORNING_BELL_TOLLS = 2;
+    private static final int MORNING_BELL_INTERVAL_TICKS = 40;
+    private static final int EVENING_BELL_TOLLS = 3;
+    private static final int EVENING_BELL_INTERVAL_TICKS = 42;
+
+    private static final int BELFRY_ROOF_SCAN_HEIGHT = 48;
+    private static final double BELFRY_CLEARANCE_BLOCKS = 3.0;
+    private static final double BELFRY_OPEN_SKY_FALLBACK_OFFSET = 3.5;
+
     private static final SoundLayer MORNING_BELL_LAYER = createEventLayer(
             ModSounds.EVENT_COLONY_BELL.getId(),
-            0.98f,
-            1.04f
+            1.04f,
+            1.08f,
+            1.05f
     );
     private static final SoundLayer EVENING_BELL_LAYER = createEventLayer(
             ModSounds.EVENT_COLONY_BELL.getId(),
-            0.90f,
-            0.96f
+            0.89f,
+            0.93f,
+            1.10f
     );
     private static final SoundLayer RAID_HORN_LAYER = createEventLayer(
             ModSounds.EVENT_RAID_HORN.getId(),
             0.95f,
-            1.05f
+            1.05f,
+            1.15f
     );
 
     public enum ColonyEventType {
@@ -76,7 +89,9 @@ public class ColonyEventTracker {
             BlockPos anchorBuildingId,
             String sourceProfileId,
             Vec3 anchorPos,
-            SoundLayer layer
+            SoundLayer layer,
+            int tollCount,
+            int tollIntervalTicks
     ) {
     }
 
@@ -140,6 +155,37 @@ public class ColonyEventTracker {
     }
 
     /**
+     * Returns true during Minecraft's dusk/evening window ({@code 12000..12999}).
+     */
+    public boolean isEvening(ClientLevel level) {
+        long timeOfDay = Math.floorMod(level.getDayTime(), TICKS_PER_DAY);
+        return timeOfDay >= EVENING_BELL_START_TICK && timeOfDay < NIGHT_START_TICK;
+    }
+
+    /**
+     * Returns true during quiet late-night hours ({@code 15500..22999}) when social chatter settles down.
+     */
+    public boolean isLateNight(ClientLevel level) {
+        long timeOfDay = Math.floorMod(level.getDayTime(), TICKS_PER_DAY);
+        return timeOfDay >= LATE_NIGHT_START_TICK && timeOfDay < NIGHT_END_TICK;
+    }
+
+    /**
+     * Returns the time-of-day scalar for colony-wide town bustle: full during daytime,
+     * smoothly tapering across dusk ({@code 12000..13000}), and silent at night ({@code 13000..23999}).
+     */
+    public float getTownBustleTimeScale(ClientLevel level) {
+        long timeOfDay = Math.floorMod(level.getDayTime(), TICKS_PER_DAY);
+        if (timeOfDay < EVENING_BELL_START_TICK) {
+            return 1.0f;
+        }
+        if (timeOfDay < NIGHT_START_TICK) {
+            return Math.max(0.0f, 1.0f - (timeOfDay - EVENING_BELL_START_TICK) / 1000.0f);
+        }
+        return 0.0f;
+    }
+
+    /**
      * Checks whether the current {@link ClientLevel} weather satisfies {@code rule}.
      */
     public boolean matchesWeatherRule(ClientLevel level, WeatherRule rule) {
@@ -191,7 +237,7 @@ public class ColonyEventTracker {
         List<ColonyEventTrigger> triggered = null;
 
         if (enableColonyBells && canTriggerBell(gameTime)) {
-            ColonyEventTrigger bellTrigger = checkBellTransition(colony, listenerPos, timeOfDay);
+            ColonyEventTrigger bellTrigger = checkBellTransition(level, colony, listenerPos, timeOfDay);
             if (bellTrigger != null) {
                 lastBellGameTime = gameTime;
                 triggered = new ArrayList<>(2);
@@ -229,7 +275,7 @@ public class ColonyEventTracker {
     }
 
     @Nullable
-    private ColonyEventTrigger checkBellTransition(IColonyView colony, Vec3 listenerPos, long timeOfDay) {
+    private ColonyEventTrigger checkBellTransition(ClientLevel level, IColonyView colony, Vec3 listenerPos, long timeOfDay) {
         boolean crossedIntoMorning = timeOfDay <= MORNING_BELL_MAX_TICK
                 && (lastObservedTimeOfDay > EVENING_BELL_START_TICK || lastObservedTimeOfDay > timeOfDay);
         boolean crossedIntoEvening = timeOfDay >= EVENING_BELL_START_TICK
@@ -247,14 +293,73 @@ public class ColonyEventTracker {
         }
 
         BlockPos townHallPos = townHall.getID();
-        Vec3 anchor = Vec3.atCenterOf(townHallPos);
+        Vec3 anchor = resolveBelfryAnchor(level, townHallPos);
         if (!isWithinColonyWideRange(anchor, listenerPos)) {
             return null;
         }
 
         return crossedIntoMorning
-                ? new ColonyEventTrigger(ColonyEventType.MORNING_BELL, townHallPos, ModBuildings.TOWNHALL_ID, anchor, MORNING_BELL_LAYER)
-                : new ColonyEventTrigger(ColonyEventType.EVENING_BELL, townHallPos, ModBuildings.TOWNHALL_ID, anchor, EVENING_BELL_LAYER);
+                ? new ColonyEventTrigger(
+                        ColonyEventType.MORNING_BELL,
+                        townHallPos,
+                        ModBuildings.TOWNHALL_ID,
+                        anchor,
+                        MORNING_BELL_LAYER,
+                        MORNING_BELL_TOLLS,
+                        MORNING_BELL_INTERVAL_TICKS
+                )
+                : new ColonyEventTrigger(
+                        ColonyEventType.EVENING_BELL,
+                        townHallPos,
+                        ModBuildings.TOWNHALL_ID,
+                        anchor,
+                        EVENING_BELL_LAYER,
+                        EVENING_BELL_TOLLS,
+                        EVENING_BELL_INTERVAL_TICKS
+                );
+    }
+
+    /**
+     * Places the bell anchor in open sky above the Town Hall's highest solid roof block so Sound Physics
+     * preserves crisp outdoor directionality and natural reverb, with a safe subterranean fallback.
+     */
+    public static Vec3 resolveBelfryAnchor(ClientLevel level, BlockPos hutPos) {
+        if (!level.isLoaded(hutPos)) {
+            return new Vec3(hutPos.getX() + 0.5, hutPos.getY() + BELFRY_OPEN_SKY_FALLBACK_OFFSET, hutPos.getZ() + 0.5);
+        }
+
+        int maxY = Math.min(level.getMaxBuildHeight() - 4, hutPos.getY() + BELFRY_ROOF_SCAN_HEIGHT);
+        int highestSolidY = Integer.MIN_VALUE;
+        for (int y = hutPos.getY(); y <= maxY; y++) {
+            BlockPos probe = new BlockPos(hutPos.getX(), y, hutPos.getZ());
+            if (!level.getBlockState(probe).getCollisionShape(level, probe).isEmpty()) {
+                highestSolidY = y;
+            }
+        }
+
+        if (highestSolidY == Integer.MIN_VALUE) {
+            return new Vec3(hutPos.getX() + 0.5, hutPos.getY() + BELFRY_OPEN_SKY_FALLBACK_OFFSET, hutPos.getZ() + 0.5);
+        }
+
+        int targetY = (int) Math.ceil(highestSolidY + BELFRY_CLEARANCE_BLOCKS);
+        int maxSkySearchY = Math.min(level.getMaxBuildHeight() - 1, targetY + 4);
+        for (int y = targetY; y <= maxSkySearchY; y++) {
+            BlockPos skyPos = new BlockPos(hutPos.getX(), y, hutPos.getZ());
+            if (level.getBlockState(skyPos).getCollisionShape(level, skyPos).isEmpty() && level.canSeeSky(skyPos)) {
+                double anchorY = Math.max(highestSolidY + BELFRY_CLEARANCE_BLOCKS, y + 0.25);
+                return new Vec3(hutPos.getX() + 0.5, anchorY, hutPos.getZ() + 0.5);
+            }
+        }
+
+        // Subterranean fallback: pick the lowest open interior space above the hut block.
+        int maxCaveY = Math.min(level.getMaxBuildHeight() - 1, hutPos.getY() + 12);
+        for (int y = hutPos.getY() + 1; y <= maxCaveY; y++) {
+            BlockPos interior = new BlockPos(hutPos.getX(), y, hutPos.getZ());
+            if (level.getBlockState(interior).getCollisionShape(level, interior).isEmpty()) {
+                return new Vec3(hutPos.getX() + 0.5, y + 0.5, hutPos.getZ() + 0.5);
+            }
+        }
+        return new Vec3(hutPos.getX() + 0.5, hutPos.getY() + 2.5, hutPos.getZ() + 0.5);
     }
 
     @Nullable
@@ -302,7 +407,7 @@ public class ColonyEventTracker {
             return null;
         }
 
-        return new ColonyEventTrigger(ColonyEventType.RAID_HORN, anchorId, profileId, anchorPos, RAID_HORN_LAYER);
+        return new ColonyEventTrigger(ColonyEventType.RAID_HORN, anchorId, profileId, anchorPos, RAID_HORN_LAYER, 1, 0);
     }
 
     private boolean canTriggerBell(long gameTime) {
@@ -325,7 +430,8 @@ public class ColonyEventTracker {
     private static SoundLayer createEventLayer(
             ResourceLocation soundId,
             float pitchMin,
-            float pitchMax
+            float pitchMax,
+            float volumeMultiplier
     ) {
         return new SoundLayer(
                 soundId,
@@ -335,7 +441,7 @@ public class ColonyEventTracker {
                 1.0f,
                 pitchMin,
                 pitchMax,
-                1.0f,
+                volumeMultiplier,
                 TimeWindow.ANY,
                 WeatherRule.ANY
         );

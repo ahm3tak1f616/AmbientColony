@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -46,6 +47,27 @@ public class ColonyAcousticTracker {
     private static final long COLONY_CENTER_FALLBACK_MARGIN = 64L;
     private static final double HORIZONTAL_MOVEMENT_EPSILON = 0.015;
     private static final float WALK_ANIM_MOVEMENT_THRESHOLD = 0.05f;
+    public static final double TOWN_PROXIMITY_RADIUS_BLOCKS = 48.0;
+    private static final double TOWN_PROXIMITY_RADIUS_SQ = TOWN_PROXIMITY_RADIUS_BLOCKS * TOWN_PROXIMITY_RADIUS_BLOCKS;
+    private static final double MIN_BED_PRE_CULL_RADIUS = 32.0;
+
+    private static final Set<String> BED_SUPPORTED_BUILDINGS = Set.of(
+            ModBuildings.TAVERN_ID,
+            ModBuildings.COOK_ID,
+            ModBuildings.SCHOOL_ID,
+            ModBuildings.UNIVERSITY_ID,
+            ModBuildings.LIBRARY_ID,
+            ModBuildings.BLACKSMITH_ID,
+            ModBuildings.SMELTERY_ID,
+            ModBuildings.GLASSBLOWER_ID,
+            ModBuildings.BAKERY_ID,
+            ModBuildings.KITCHEN_ID,
+            ModBuildings.ALCHEMIST_ID,
+            ModBuildings.DYER_ID,
+            ModBuildings.BEEKEEPER_ID,
+            ModBuildings.ENCHANTER_ID,
+            ModBuildings.MYSTICAL_SITE_ID
+    );
 
     private static final Set<VisibleCitizenStatus> INACTIVE_STATUSES = Set.of(
             VisibleCitizenStatus.EAT,
@@ -58,10 +80,54 @@ public class ColonyAcousticTracker {
     );
 
     /**
+     * Per-building acoustic occupancy and assignment state used by the continuous ambient bed controller.
+     */
+    public record TrackedBedBuilding(
+            BlockPos buildingId,
+            String registryId,
+            SoundCategoryType category,
+            int buildingLevel,
+            BlockPos hutPos,
+            int awakeOccupancy,
+            int totalInsideOccupancy,
+            int activeAssignedInsideCount,
+            boolean hasAssignedCitizens
+    ) {
+        public TrackedBedBuilding {
+            Objects.requireNonNull(buildingId, "buildingId must not be null");
+            Objects.requireNonNull(registryId, "registryId must not be null");
+            Objects.requireNonNull(category, "category must not be null");
+            Objects.requireNonNull(hutPos, "hutPos must not be null");
+        }
+    }
+
+    /**
+     * Colony-wide population/building density metrics and nearby bed-capable building snapshots.
+     */
+    public record ColonyBedScanData(
+            int totalBuiltBuildings,
+            int totalColonyCitizens,
+            int nearbyBuiltBuildings,
+            int nearbyAwakeCitizens,
+            List<TrackedBedBuilding> bedBuildings
+    ) {
+        public static final ColonyBedScanData EMPTY =
+                new ColonyBedScanData(0, 0, 0, 0, Collections.emptyList());
+    }
+
+    private record InsideCounts(int totalInside, int awakeInside, int workingInside) {
+    }
+
+    /**
      * Result of a single client colony scan.
      */
-    public record ScanResult(@Nullable IColonyView colony, List<TrackedBuildingCandidate> candidates) {
-        public static final ScanResult EMPTY = new ScanResult(null, Collections.emptyList());
+    public record ScanResult(
+            @Nullable IColonyView colony,
+            List<TrackedBuildingCandidate> candidates,
+            ColonyBedScanData bedScanData
+    ) {
+        public static final ScanResult EMPTY =
+                new ScanResult(null, Collections.emptyList(), ColonyBedScanData.EMPTY);
     }
 
     /**
@@ -86,17 +152,29 @@ public class ColonyAcousticTracker {
         }
 
         if (registry.isEmpty()) {
-            return new ScanResult(colony, Collections.emptyList());
+            return new ScanResult(colony, Collections.emptyList(), ColonyBedScanData.EMPTY);
         }
 
         Vec3 listenerPos = player.getEyePosition();
         double maxScanRadiusSq = (double) maxScanRadius * maxScanRadius;
         double preCullRadiusSq = (maxScanRadius + BUILDING_PRE_CULL_MARGIN) * (maxScanRadius + BUILDING_PRE_CULL_MARGIN);
+        double bedPreCullRadius = Math.max(maxScanRadius, MIN_BED_PRE_CULL_RADIUS) + BUILDING_PRE_CULL_MARGIN;
+        double bedPreCullRadiusSq = bedPreCullRadius * bedPreCullRadius;
 
+        int totalBuiltBuildings = 0;
+        int nearbyBuiltBuildings = 0;
         List<TrackedBuildingCandidate> candidates = null;
+        List<TrackedBedBuilding> bedBuildings = null;
+
         for (IBuildingView building : colony.getClientBuildingManager().getBuildings().values()) {
             if (building == null || building.isDeconstructed() || building.getBuildingLevel() < 1) {
                 continue;
+            }
+
+            totalBuiltBuildings++;
+            double hutDistSq = building.getPosition().distToCenterSqr(listenerPos);
+            if (hutDistSq <= TOWN_PROXIMITY_RADIUS_SQ) {
+                nearbyBuiltBuildings++;
             }
 
             BuildingAcousticProfile profile = registry.getProfile(building).orElse(null);
@@ -104,8 +182,24 @@ public class ColonyAcousticTracker {
                 continue;
             }
 
-            if (profile.anchorMode() != SoundAnchorMode.WORKSITE_CITIZEN
-                    && building.getPosition().distToCenterSqr(listenerPos) > preCullRadiusSq) {
+            boolean withinOneShotPreCull = profile.anchorMode() == SoundAnchorMode.WORKSITE_CITIZEN
+                    || hutDistSq <= preCullRadiusSq;
+            boolean isBedBuilding = BED_SUPPORTED_BUILDINGS.contains(profile.buildingRegistryId())
+                    && hutDistSq <= bedPreCullRadiusSq;
+
+            if (!withinOneShotPreCull && !isBedBuilding) {
+                continue;
+            }
+
+            AABB buildingAabb = resolveBuildingAabb(level, building);
+            if (isBedBuilding) {
+                if (bedBuildings == null) {
+                    bedBuildings = new ArrayList<>();
+                }
+                bedBuildings.add(evaluateBedBuilding(level, colony, building, profile, buildingAabb));
+            }
+
+            if (!withinOneShotPreCull) {
                 continue;
             }
 
@@ -114,6 +208,7 @@ public class ColonyAcousticTracker {
                     colony,
                     building,
                     profile,
+                    buildingAabb,
                     listenerPos,
                     maxScanRadiusSq,
                     requireActiveCitizen
@@ -127,9 +222,19 @@ public class ColonyAcousticTracker {
             }
         }
 
+        int totalColonyCitizens = colony.getCitizens().size();
+        int nearbyAwakeCitizens = countNearbyAwakeCitizens(level, colony, listenerPos);
+        ColonyBedScanData bedScanData = new ColonyBedScanData(
+                totalBuiltBuildings,
+                totalColonyCitizens,
+                nearbyBuiltBuildings,
+                nearbyAwakeCitizens,
+                bedBuildings == null ? Collections.emptyList() : bedBuildings
+        );
+
         return candidates == null
-                ? new ScanResult(colony, Collections.emptyList())
-                : new ScanResult(colony, candidates);
+                ? new ScanResult(colony, Collections.emptyList(), bedScanData)
+                : new ScanResult(colony, candidates, bedScanData);
     }
 
     private static boolean isWithinColonyBounds(
@@ -170,11 +275,11 @@ public class ColonyAcousticTracker {
             IColonyView colony,
             IBuildingView building,
             BuildingAcousticProfile profile,
+            AABB buildingAabb,
             Vec3 listenerPos,
             double maxScanRadiusSq,
             boolean requireActiveCitizen
     ) {
-        AABB buildingAabb = resolveBuildingAabb(level, building);
 
         return switch (profile.anchorMode()) {
             case ACTIVE_CITIZEN -> evaluateActiveCitizenBuilding(
@@ -367,7 +472,10 @@ public class ColonyAcousticTracker {
             return null;
         }
 
-        int occupancy = countCitizensInsideBuilding(level, colony, building, buildingAabb, profile, requireActiveCitizen);
+        InsideCounts counts = collectInsideCounts(level, colony, building, buildingAabb, profile.category() == SoundCategoryType.MILITARY, false);
+        int occupancy = (requireActiveCitizen && profile.requireWorkingStatus())
+                ? counts.workingInside()
+                : counts.totalInside();
         if (requireActiveCitizen && occupancy < profile.minOccupancy()) {
             boolean allowOccupiedHome = ModBuildings.HOME_ID.equals(profile.buildingRegistryId())
                     && hasAssignedResident(colony, building);
@@ -396,16 +504,90 @@ public class ColonyAcousticTracker {
         return false;
     }
 
-    private static int countCitizensInsideBuilding(
+    private static TrackedBedBuilding evaluateBedBuilding(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            AABB buildingAabb
+    ) {
+        boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
+        InsideCounts counts = collectInsideCounts(level, colony, building, buildingAabb, isMilitary, true);
+        int activeAssignedInside = countActiveAssignedInside(level, colony, building, buildingAabb, isMilitary);
+        return new TrackedBedBuilding(
+                building.getID(),
+                profile.buildingRegistryId(),
+                profile.category(),
+                building.getBuildingLevel(),
+                building.getPosition(),
+                counts.awakeInside(),
+                counts.totalInside(),
+                activeAssignedInside,
+                !building.getAllAssignedCitizens().isEmpty()
+        );
+    }
+
+    private static int countActiveAssignedInside(
             ClientLevel level,
             IColonyView colony,
             IBuildingView building,
             AABB buildingAabb,
-            BuildingAcousticProfile profile,
-            boolean requireActiveCitizen
+            boolean isMilitary
     ) {
-        boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
-        int occupancy = 0;
+        int active = 0;
+        for (int citizenId : building.getAllAssignedCitizens()) {
+            ICitizenDataView citizen = colony.getCitizen(citizenId);
+            if (citizen == null) {
+                continue;
+            }
+            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+            if (liveEntity != null && !liveEntity.isAlive()) {
+                continue;
+            }
+            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
+            if (!buildingAabb.contains(citizenPos)) {
+                continue;
+            }
+            if (isActivelyWorking(citizen, liveEntity, isMilitary)) {
+                active++;
+            }
+        }
+        return active;
+    }
+
+    private static int countNearbyAwakeCitizens(
+            ClientLevel level,
+            IColonyView colony,
+            Vec3 listenerPos
+    ) {
+        int count = 0;
+        for (ICitizenDataView citizen : colony.getCitizens().values()) {
+            if (citizen == null) {
+                continue;
+            }
+            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+            if (!isCitizenAwake(citizen, liveEntity)) {
+                continue;
+            }
+            Vec3 pos = resolveCitizenPos(citizen, liveEntity);
+            if (pos.distanceToSqr(listenerPos) <= TOWN_PROXIMITY_RADIUS_SQ) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static InsideCounts collectInsideCounts(
+            ClientLevel level,
+            IColonyView colony,
+            IBuildingView building,
+            AABB buildingAabb,
+            boolean isMilitary,
+            boolean includeVisitorsAlways
+    ) {
+        int totalInside = 0;
+        int awakeInside = 0;
+        int workingInside = 0;
         Set<Integer> countedEntityIds = null;
 
         for (ICitizenDataView citizen : colony.getCitizens().values()) {
@@ -423,11 +605,13 @@ public class ColonyAcousticTracker {
                 continue;
             }
 
-            if (requireActiveCitizen && profile.requireWorkingStatus() && !isActivelyWorking(citizen, liveEntity, isMilitary)) {
-                continue;
+            totalInside++;
+            if (isCitizenAwake(citizen, liveEntity)) {
+                awakeInside++;
             }
-
-            occupancy++;
+            if (isActivelyWorking(citizen, liveEntity, isMilitary)) {
+                workingInside++;
+            }
             if (liveEntity != null) {
                 if (countedEntityIds == null) {
                     countedEntityIds = new HashSet<>();
@@ -437,7 +621,7 @@ public class ColonyAcousticTracker {
         }
 
         // Include loaded colony visitors (e.g., Tavern visitors) not present in colony.getCitizens().
-        if (!(requireActiveCitizen && profile.requireWorkingStatus()) && level.isLoaded(building.getPosition())) {
+        if ((includeVisitorsAlways || !isMilitary) && level.isLoaded(building.getPosition())) {
             int colonyId = colony.getID();
             for (AbstractEntityCitizen entity : level.getEntitiesOfClass(AbstractEntityCitizen.class, buildingAabb)) {
                 if (!entity.isAlive() || entity.getEntityData().get(AbstractEntityCitizen.DATA_COLONY_ID) != colonyId) {
@@ -446,11 +630,21 @@ public class ColonyAcousticTracker {
                 if (countedEntityIds != null && countedEntityIds.contains(entity.getId())) {
                     continue;
                 }
-                occupancy++;
+                totalInside++;
+                if (!entity.isSleeping()) {
+                    awakeInside++;
+                }
             }
         }
 
-        return occupancy;
+        return new InsideCounts(totalInside, awakeInside, workingInside);
+    }
+
+    private static boolean isCitizenAwake(ICitizenDataView citizen, @Nullable AbstractEntityCitizen liveEntity) {
+        if (liveEntity != null && (!liveEntity.isAlive() || liveEntity.isSleeping())) {
+            return false;
+        }
+        return citizen.getVisibleStatus() != VisibleCitizenStatus.SLEEP;
     }
 
     private static AABB resolveBuildingAabb(ClientLevel level, IBuildingView building) {

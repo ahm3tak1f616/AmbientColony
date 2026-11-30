@@ -10,10 +10,12 @@ import com.ahmetakif.ambientcolony.model.SoundLayer;
 import com.ahmetakif.ambientcolony.model.TimeWindow;
 import com.ahmetakif.ambientcolony.model.WeatherRule;
 import com.ahmetakif.ambientcolony.registry.BuildingProfileRegistry;
+import com.ahmetakif.ambientcolony.registry.ModSounds;
 import com.ahmetakif.ambientcolony.tracker.ColonyAcousticTracker;
 import com.ahmetakif.ambientcolony.tracker.ColonyEventTracker;
 import com.ahmetakif.ambientcolony.tracker.TrackedBuildingCandidate;
 import com.minecolonies.api.colony.IColonyView;
+import com.minecolonies.api.colony.buildings.ModBuildings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -34,10 +36,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Throttled client-side coordinator that polls MineColonies views, evaluates acoustic eligibility,
@@ -50,6 +54,20 @@ public class AudioDirector {
     private static final int MAX_RECENT_PLAYED_LOG = 8;
     private static final int MAX_TRACKED_COOLDOWNS = 256;
     private static final float RAID_MILITARY_COOLDOWN_MULTIPLIER = 0.65f;
+    private static final Set<ResourceLocation> LATE_NIGHT_QUIET_SOCIAL_SOUNDS = Set.of(
+            ModSounds.SOCIAL_TAVERN_MURMUR_SOFT.getId(),
+            ModSounds.SOCIAL_TAVERN_MURMUR_LIVELY.getId(),
+            ModSounds.SOCIAL_MUG_CLINK.getId(),
+            ModSounds.SOCIAL_LUTE_STRUM_DISTANT.getId(),
+            ModSounds.SOCIAL_DISHES_CLATTER.getId()
+    );
+    private static final Set<ResourceLocation> LATE_NIGHT_QUIET_PREP_SOUNDS = Set.of(
+            ModSounds.CRAFT_SIFTER_SHAKE.getId(),
+            ModSounds.SOCIAL_DISHES_CLATTER.getId(),
+            ModSounds.CRAFT_FURNACE_ROAR.getId(),
+            ModSounds.SOCIAL_KITCHEN_CHOP.getId(),
+            ModSounds.SOCIAL_POT_SIMMER.getId()
+    );
 
     /**
      * Structured record of a recently dispatched sound for debug commands and HUD rendering.
@@ -86,13 +104,27 @@ public class AudioDirector {
     ) {
     }
 
+    private static final class PendingEventToll {
+        final ColonyEventTracker.ColonyEventTrigger trigger;
+        final float basePitch;
+        int remainingTicks;
+
+        PendingEventToll(ColonyEventTracker.ColonyEventTrigger trigger, float basePitch, int remainingTicks) {
+            this.trigger = trigger;
+            this.basePitch = basePitch;
+            this.remainingTicks = remainingTicks;
+        }
+    }
+
     private final BuildingProfileRegistry profileRegistry;
     private final ColonyAcousticTracker acousticTracker;
     private final ColonyEventTracker eventTracker;
     private final SoundPlaybackBridge playbackBridge;
+    private final AmbientBedController bedController;
 
     private final Map<BlockPos, Long> buildingCooldowns = new HashMap<>();
     private final Deque<PlayedSoundRecord> recentSoundRecords = new ArrayDeque<>(MAX_RECENT_PLAYED_LOG);
+    private final List<PendingEventToll> pendingEventTolls = new ArrayList<>();
     private final RandomSource random = RandomSource.create();
 
     private int ticksUntilNextScan = 0;
@@ -110,6 +142,7 @@ public class AudioDirector {
         this.acousticTracker = Objects.requireNonNull(acousticTracker, "acousticTracker must not be null");
         this.eventTracker = Objects.requireNonNull(eventTracker, "eventTracker must not be null");
         this.playbackBridge = Objects.requireNonNull(playbackBridge, "playbackBridge must not be null");
+        this.bedController = new AmbientBedController(this.playbackBridge);
     }
 
     /**
@@ -129,8 +162,33 @@ public class AudioDirector {
         return playbackBridge.getActiveSoundCount();
     }
 
+    public AmbientBedController.BedDebugSummary getBedDebugSummary() {
+        return bedController.getDebugSummary();
+    }
+
     public void stopAllSounds() {
         playbackBridge.stopAll();
+        bedController.stopAll();
+        pendingEventTolls.clear();
+    }
+
+    /**
+     * Applies live config changes (volumes, bed caps, mutes, enabled toggle) immediately.
+     */
+    public void onConfigChanged() {
+        if (!AmbientColonyConfig.GENERAL.enabled.get()) {
+            stopAllSounds();
+            return;
+        }
+        bedController.refreshLiveConfig();
+    }
+
+    /**
+     * Clears active/draining sound instances on resource pack or sound engine reload (e.g. F3+T).
+     */
+    public void onResourceReload() {
+        stopAllSounds();
+        ticksUntilNextScan = 0;
     }
 
     /**
@@ -201,9 +259,7 @@ public class AudioDirector {
         }
 
         if (!AmbientColonyConfig.GENERAL.enabled.get()) {
-            if (playbackBridge.getActiveSoundCount() > 0) {
-                playbackBridge.stopAll();
-            }
+            stopAllSounds();
             debugSnapshot = new DebugSnapshot(
                     level.getGameTime(),
                     null,
@@ -213,6 +269,8 @@ public class AudioDirector {
             );
             return;
         }
+
+        tickPendingEventTolls(player.getEyePosition());
 
         if (ticksUntilNextScan > 0) {
             ticksUntilNextScan--;
@@ -248,6 +306,7 @@ public class AudioDirector {
 
         IColonyView colony = scanResult.colony();
         if (colony == null) {
+            bedController.handleNoColony();
             debugSnapshot = new DebugSnapshot(
                     gameTime,
                     null,
@@ -258,12 +317,16 @@ public class AudioDirector {
             return;
         }
 
+        // Update continuous building ambient beds & non-positional colony bustle before one-shot scheduling
+        // so one-shot deduplication reflects active beds on the same scan.
+        bedController.updateScan(level, player, colony, scanResult.bedScanData(), eventTracker, gameTime);
+
         int maxConcurrent = AmbientColonyConfig.GENERAL.maxConcurrentSounds.get();
         float masterVolume = AmbientColonyConfig.GENERAL.masterVolume.get().floatValue();
         boolean scaleWithLevel = AmbientColonyConfig.REALISM.scaleWithBuildingLevel.get();
         Vec3 listenerPos = player.getEyePosition();
 
-        // Dispatch edge-triggered colony events (bells & raid horns) if budget permits.
+        // Dispatch colony events (bells & raid horns) unconditionally outside the one-shot voice cap.
         List<ColonyEventTracker.ColonyEventTrigger> events = eventTracker.pollEvents(
                 level,
                 colony,
@@ -272,18 +335,16 @@ public class AudioDirector {
                 AmbientColonyConfig.REALISM.enableRaidHorn.get()
         );
         for (ColonyEventTracker.ColonyEventTrigger trigger : events) {
-            if (playbackBridge.getActiveSoundCount() >= maxConcurrent) {
-                break;
-            }
-            dispatchColonyEvent(trigger, listenerPos, masterVolume);
+            scheduleColonyEventSequence(trigger, listenerPos, masterVolume);
         }
 
         // Score and schedule ambient building layers within remaining voice budget.
         int remainingBudget = maxConcurrent - playbackBridge.getActiveSoundCount();
         List<TrackedBuildingCandidate> candidates = scanResult.candidates();
         boolean isRaiding = colony.isRaiding();
+        boolean isLateNight = eventTracker.isLateNight(level);
         if (remainingBudget > 0 && !candidates.isEmpty()) {
-            scheduleAmbientCandidates(level, candidates, listenerPos, gameTime, remainingBudget, masterVolume, scaleWithLevel, isRaiding);
+            scheduleAmbientCandidates(level, candidates, listenerPos, gameTime, remainingBudget, masterVolume, scaleWithLevel, isRaiding, isLateNight);
         }
 
         if (buildingCooldowns.size() > MAX_TRACKED_COOLDOWNS) {
@@ -299,18 +360,59 @@ public class AudioDirector {
         );
     }
 
-    private void dispatchColonyEvent(ColonyEventTracker.ColonyEventTrigger trigger, Vec3 listenerPos, float masterVolume) {
+    private void scheduleColonyEventSequence(
+            ColonyEventTracker.ColonyEventTrigger trigger,
+            Vec3 listenerPos,
+            float masterVolume
+    ) {
+        SoundLayer layer = trigger.layer();
+        float sequencePitch = samplePitch(layer.pitchMin(), layer.pitchMax());
+        dispatchColonyEvent(trigger, sequencePitch, listenerPos, masterVolume);
+
+        int tollCount = Math.max(1, trigger.tollCount());
+        int interval = Math.max(1, trigger.tollIntervalTicks());
+        for (int i = 1; i < tollCount; i++) {
+            pendingEventTolls.add(new PendingEventToll(trigger, sequencePitch, i * interval));
+        }
+    }
+
+    private void tickPendingEventTolls(Vec3 listenerPos) {
+        if (pendingEventTolls.isEmpty()) {
+            return;
+        }
+        float masterVolume = AmbientColonyConfig.GENERAL.masterVolume.get().floatValue();
+        Iterator<PendingEventToll> it = pendingEventTolls.iterator();
+        while (it.hasNext()) {
+            PendingEventToll toll = it.next();
+            toll.remainingTicks--;
+            if (toll.remainingTicks <= 0) {
+                it.remove();
+                dispatchColonyEvent(toll.trigger, toll.basePitch, listenerPos, masterVolume);
+            }
+        }
+    }
+
+    private void dispatchColonyEvent(
+            ColonyEventTracker.ColonyEventTrigger trigger,
+            float pitch,
+            Vec3 listenerPos,
+            float masterVolume
+    ) {
         SoundLayer layer = trigger.layer();
         if (AmbientColonyConfig.isSoundDisabled(layer.soundId())) {
             return;
         }
+        if (trigger.type() == ColonyEventTracker.ColonyEventType.RAID_HORN
+                ? !AmbientColonyConfig.REALISM.enableRaidHorn.get()
+                : !AmbientColonyConfig.REALISM.enableColonyBells.get()) {
+            return;
+        }
         float categoryVolume = (float) AmbientColonyConfig.getCategoryVolume(SoundCategoryType.EVENTS, layer.soundId());
-        float volume = computeBaseTierVolume(layer.propagationTier()) * layer.volumeMultiplier() * masterVolume * categoryVolume;
+        float volume = layer.volumeMultiplier() * masterVolume * categoryVolume;
         if (volume <= 0.0f) {
             return;
         }
 
-        float pitch = samplePitch(layer.pitchMin(), layer.pitchMax());
         AcousticPlayRequest request = new AcousticPlayRequest(
                 trigger.anchorBuildingId(),
                 trigger.sourceProfileId(),
@@ -337,7 +439,8 @@ public class AudioDirector {
             int remainingBudget,
             float masterVolume,
             boolean scaleWithLevel,
-            boolean isRaiding
+            boolean isRaiding,
+            boolean isLateNight
     ) {
         List<ScoredCandidate> scored = new ArrayList<>();
 
@@ -351,7 +454,7 @@ public class AudioDirector {
                 continue;
             }
 
-            List<SoundLayer> eligibleLayers = filterEligibleLayers(level, candidate, isRaiding);
+            List<SoundLayer> eligibleLayers = filterEligibleLayers(level, candidate, isRaiding, isLateNight);
             if (eligibleLayers.isEmpty()) {
                 continue;
             }
@@ -408,7 +511,12 @@ public class AudioDirector {
         }
     }
 
-    private List<SoundLayer> filterEligibleLayers(ClientLevel level, TrackedBuildingCandidate candidate, boolean isRaiding) {
+    private List<SoundLayer> filterEligibleLayers(
+            ClientLevel level,
+            TrackedBuildingCandidate candidate,
+            boolean isRaiding,
+            boolean isLateNight
+    ) {
         List<SoundLayer> allLayers = candidate.profile().layers();
         if (allLayers.isEmpty()) {
             return List.of();
@@ -416,7 +524,12 @@ public class AudioDirector {
 
         double distance = Math.sqrt(candidate.distanceSqToPlayer());
         int levelVal = candidate.buildingLevel();
+        String profileId = candidate.profile().buildingRegistryId();
         boolean isMilitary = candidate.profile().category() == SoundCategoryType.MILITARY;
+        boolean suppressLateNightSocial = isLateNight
+                && (ModBuildings.TAVERN_ID.equals(profileId) || ModBuildings.COOK_ID.equals(profileId));
+        boolean suppressLateNightPrep = isLateNight
+                && (ModBuildings.BAKERY_ID.equals(profileId) || ModBuildings.KITCHEN_ID.equals(profileId));
         boolean citizenMoving = candidate.anchorCitizenMoving();
         List<SoundLayer> eligible = null;
 
@@ -425,6 +538,15 @@ public class AudioDirector {
                 continue;
             }
             if (AmbientColonyConfig.isSoundDisabled(layer.soundId())) {
+                continue;
+            }
+            if (suppressLateNightSocial && LATE_NIGHT_QUIET_SOCIAL_SOUNDS.contains(layer.soundId())) {
+                continue;
+            }
+            if (suppressLateNightPrep && LATE_NIGHT_QUIET_PREP_SOUNDS.contains(layer.soundId())) {
+                continue;
+            }
+            if (bedController.isOneShotSuppressedByActiveBed(candidate.buildingId(), layer.soundId())) {
                 continue;
             }
             if (layer.raidOnly() && !isRaiding) {
@@ -558,20 +680,20 @@ public class AudioDirector {
     }
 
     private static PropagationTier inferTierFromPath(String path) {
-        if (path.startsWith("event/")) {
+        if (path.startsWith("event/") || path.equals("bed/town_bustle_bed")) {
             return PropagationTier.COLONY_WIDE;
         }
         return PropagationTier.LOCAL;
     }
 
     private static SoundCategoryType inferCategoryFromPath(String path) {
-        if (path.startsWith("civic/")) {
+        if (path.startsWith("civic/") || path.equals("bed/study_murmur_bed") || path.equals("bed/arcane_hum_bed")) {
             return SoundCategoryType.CIVIC;
         }
-        if (path.startsWith("social/")) {
+        if (path.startsWith("social/") || path.equals("bed/tavern_chatter_bed") || path.equals("bed/hearth_loop_bed")) {
             return SoundCategoryType.SOCIAL;
         }
-        if (path.startsWith("gathering/")) {
+        if (path.startsWith("gathering/") || path.equals("bed/bees_buzz_bed")) {
             return SoundCategoryType.AGRICULTURE;
         }
         if (path.startsWith("military/")) {
@@ -621,7 +743,7 @@ public class AudioDirector {
     }
 
     private void resetForWorldChange() {
-        playbackBridge.stopAll();
+        stopAllSounds();
         buildingCooldowns.clear();
         eventTracker.reset();
         ticksUntilNextScan = 0;

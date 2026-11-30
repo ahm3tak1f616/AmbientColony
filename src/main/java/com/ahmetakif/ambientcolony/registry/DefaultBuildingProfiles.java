@@ -44,10 +44,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.TOWNHALL_ID, SoundCategoryType.CIVIC, SoundAnchorMode.BUILDING_CENTER,
                 1, false, 180,
                 List.of(
-                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 1, PropagationTier.INTIMATE, 1.4f, 0.95f, 1.05f, 0.85f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 1, PropagationTier.INTIMATE, 1.4f, 0.95f, 1.05f, 0.85f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 0.8f, 0.88f, 1.02f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_QUILL_WRITE, 3, PropagationTier.INTIMATE, 1.1f, 0.96f, 1.08f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_PAGE_TURN, 5, PropagationTier.INTIMATE, 1.0f, 0.94f, 1.04f, 0.85f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.CIVIC_PAGE_TURN, 5, PropagationTier.INTIMATE, 1.0f, 0.94f, 1.04f, 0.85f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -79,10 +79,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.UNIVERSITY_ID, SoundCategoryType.CIVIC, SoundAnchorMode.ACTIVE_CITIZEN,
                 1, true, 135,
                 List.of(
-                        layer(ModSounds.CIVIC_PAGE_TURN, 1, PropagationTier.INTIMATE, 1.5f, 0.94f, 1.04f, 0.85f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_QUILL_WRITE, 1, PropagationTier.INTIMATE, 1.2f, 0.95f, 1.06f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 3, PropagationTier.INTIMATE, 1.1f, 0.94f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CRAFT_GEARS_TICK, 5, PropagationTier.INTIMATE, 0.8f, 0.96f, 1.06f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.CIVIC_PAGE_TURN, 1, PropagationTier.INTIMATE, 1.5f, 0.94f, 1.04f, 0.85f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_QUILL_WRITE, 1, PropagationTier.INTIMATE, 1.2f, 0.95f, 1.06f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 3, PropagationTier.INTIMATE, 1.1f, 0.94f, 1.04f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        layer(ModSounds.CRAFT_GEARS_TICK, 5, PropagationTier.INTIMATE, 0.8f, 0.96f, 1.06f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -90,10 +90,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.LIBRARY_ID, SoundCategoryType.CIVIC, SoundAnchorMode.BUILDING_CENTER,
                 1, false, 150,
                 List.of(
-                        layer(ModSounds.CIVIC_PAGE_TURN, 1, PropagationTier.INTIMATE, 1.6f, 0.94f, 1.04f, 0.85f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_PAGE_TURN, 1, PropagationTier.INTIMATE, 1.6f, 0.94f, 1.04f, 0.85f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 0.8f, 0.90f, 1.00f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_QUILL_WRITE, 3, PropagationTier.INTIMATE, 1.1f, 0.96f, 1.05f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 5, PropagationTier.INTIMATE, 1.0f, 0.95f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.CIVIC_QUILL_WRITE, 3, PropagationTier.INTIMATE, 1.1f, 0.96f, 1.05f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 5, PropagationTier.INTIMATE, 1.0f, 0.95f, 1.04f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -156,10 +156,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.WAREHOUSE_ID, SoundCategoryType.CRAFT, SoundAnchorMode.BUILDING_CENTER,
                 1, false, 150,
                 List.of(
-                        layer(ModSounds.GATHERING_CRATE_DRAG, 1, PropagationTier.LOCAL, 1.4f, 0.88f, 1.00f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.GATHERING_CRATE_DRAG, 1, PropagationTier.LOCAL, 1.4f, 0.88f, 1.00f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 1.0f, 0.90f, 1.02f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 3, PropagationTier.INTIMATE, 0.8f, 0.95f, 1.05f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSounds.GATHERING_WINCH_CHAIN, 5, PropagationTier.LOCAL, 0.8f, 0.90f, 1.02f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 3, PropagationTier.INTIMATE, 0.8f, 0.95f, 1.05f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        layer(ModSounds.GATHERING_WINCH_CHAIN, 5, PropagationTier.LOCAL, 0.8f, 0.90f, 1.02f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -392,10 +392,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.FISHERMAN_ID, SoundCategoryType.AGRICULTURE, SoundAnchorMode.WORKSITE_CITIZEN,
                 1, true, 150,
                 List.of(
-                        stationaryLayer(ModSounds.GATHERING_FISHING_CAST, 1, PropagationTier.LOCAL, 1.5f, 0.94f, 1.06f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
+                        stationaryLayer(ModSounds.GATHERING_FISHING_CAST, 1, PropagationTier.LOCAL, 1.5f, 0.94f, 1.06f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         stationaryLayer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 0.9f, 0.88f, 0.98f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
-                        stationaryLayer(ModSounds.GATHERING_BUCKET_METAL, 3, PropagationTier.LOCAL, 1.0f, 0.96f, 1.06f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        stationaryLayer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.92f, 1.02f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        stationaryLayer(ModSounds.GATHERING_BUCKET_METAL, 3, PropagationTier.LOCAL, 1.0f, 0.96f, 1.06f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        stationaryLayer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.92f, 1.02f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -416,7 +416,7 @@ public final class DefaultBuildingProfiles {
                 List.of(
                         layer(ModSounds.GATHERING_SHEARS_SNIP, 1, PropagationTier.INTIMATE, 1.4f, 1.02f, 1.14f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_WATERING_CAN, 1, PropagationTier.INTIMATE, 1.2f, 0.98f, 1.08f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.CLEAR_ONLY),
-                        layer(ModSounds.CIVIC_MORTAR_PESTLE, 3, PropagationTier.INTIMATE, 0.9f, 0.96f, 1.06f, 0.70f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.CIVIC_MORTAR_PESTLE, 3, PropagationTier.INTIMATE, 0.9f, 0.96f, 1.06f, 0.70f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.95f, 1.04f, 0.70f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
@@ -482,10 +482,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.COWBOY_ID, SoundCategoryType.AGRICULTURE, SoundAnchorMode.ACTIVE_CITIZEN,
                 1, true, 145,
                 List.of(
-                        layer(ModSounds.GATHERING_BUCKET_METAL, 1, PropagationTier.LOCAL, 1.4f, 0.94f, 1.06f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.GATHERING_BUCKET_METAL, 1, PropagationTier.LOCAL, 1.4f, 0.94f, 1.06f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 1.0f, 0.88f, 0.98f, 0.70f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_GRAIN_SCATTER, 3, PropagationTier.INTIMATE, 1.1f, 0.95f, 1.05f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
-                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.9f, 0.90f, 1.00f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.9f, 0.90f, 1.00f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -493,10 +493,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.SHEPHERD_ID, SoundCategoryType.AGRICULTURE, SoundAnchorMode.ACTIVE_CITIZEN,
                 1, true, 145,
                 List.of(
-                        layer(ModSounds.GATHERING_SHEARS_SNIP, 1, PropagationTier.INTIMATE, 1.5f, 0.98f, 1.10f, 0.85f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.GATHERING_SHEARS_SNIP, 1, PropagationTier.INTIMATE, 1.5f, 0.98f, 1.10f, 0.85f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 0.9f, 0.88f, 0.98f, 0.70f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_GRAIN_SCATTER, 3, PropagationTier.INTIMATE, 1.0f, 0.96f, 1.06f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
-                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.92f, 1.02f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.92f, 1.02f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -504,10 +504,10 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.SWINE_HERDER_ID, SoundCategoryType.AGRICULTURE, SoundAnchorMode.ACTIVE_CITIZEN,
                 1, true, 145,
                 List.of(
-                        layer(ModSounds.GATHERING_BUCKET_METAL, 1, PropagationTier.LOCAL, 1.3f, 0.92f, 1.02f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
+                        layer(ModSounds.GATHERING_BUCKET_METAL, 1, PropagationTier.LOCAL, 1.3f, 0.92f, 1.02f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_GRAIN_SCATTER, 1, PropagationTier.INTIMATE, 1.2f, 0.94f, 1.04f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_GRAVE_SHOVEL, 3, PropagationTier.LOCAL, 0.9f, 0.90f, 1.00f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.REDUCED_IN_RAIN),
-                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.90f, 1.00f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.90f, 1.00f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
@@ -518,7 +518,7 @@ public final class DefaultBuildingProfiles {
                         layer(ModSounds.GATHERING_GRAIN_SCATTER, 1, PropagationTier.INTIMATE, 1.5f, 1.00f, 1.12f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_WOOD_CREAK, 1, PropagationTier.INTIMATE, 1.0f, 0.92f, 1.02f, 0.70f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.GATHERING_WATERING_CAN, 3, PropagationTier.INTIMATE, 1.0f, 0.96f, 1.08f, 0.70f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
-                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.94f, 1.04f, 0.70f, TimeWindow.ANY, WeatherRule.ANY)
+                        layer(ModSounds.GATHERING_CRATE_DRAG, 5, PropagationTier.LOCAL, 0.8f, 0.94f, 1.04f, 0.70f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
 
