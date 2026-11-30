@@ -1,7 +1,7 @@
 package com.ahmetakif.ambientcolony.config;
 
-import com.ahmetakif.ambientcolony.AmbientColonyMod;
 import com.ahmetakif.ambientcolony.model.SoundCategoryType;
+import com.ahmetakif.ambientcolony.registry.BuildingProfileRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -57,9 +57,9 @@ public final class AmbientColonyConfig {
         if (buildingRegistryId == null || buildingRegistryId.isBlank()) {
             return false;
         }
-        String normalizedTarget = normalizeBuildingId(buildingRegistryId);
+        String normalizedTarget = BuildingProfileRegistry.normalizeKey(buildingRegistryId);
         for (String entry : REALISM.disabledBuildings.get()) {
-            if (entry != null && !entry.isBlank() && normalizedTarget.equals(normalizeBuildingId(entry))) {
+            if (entry != null && !entry.isBlank() && normalizedTarget.equals(BuildingProfileRegistry.normalizeKey(entry))) {
                 return true;
             }
         }
@@ -76,27 +76,11 @@ public final class AmbientColonyConfig {
         }
         String normalizedPath = soundId.getPath().trim().toLowerCase(Locale.ROOT);
         for (String entry : REALISM.disabledSounds.get()) {
-            if (entry != null && !entry.isBlank() && normalizedPath.equals(normalizeSoundPath(entry))) {
+            if (entry != null && !entry.isBlank() && normalizedPath.equals(BuildingProfileRegistry.normalizeKey(entry))) {
                 return true;
             }
         }
         return false;
-    }
-
-    private static String normalizeBuildingId(String raw) {
-        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        int colonIdx = trimmed.indexOf(':');
-        return colonIdx >= 0 ? trimmed.substring(colonIdx + 1) : trimmed;
-    }
-
-    private static String normalizeSoundPath(String raw) {
-        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        String prefix = AmbientColonyMod.MOD_ID + ":";
-        if (trimmed.startsWith(prefix)) {
-            return trimmed.substring(prefix.length());
-        }
-        int colonIdx = trimmed.indexOf(':');
-        return colonIdx >= 0 ? trimmed.substring(colonIdx + 1) : trimmed;
     }
 
     public enum SoundChannel {

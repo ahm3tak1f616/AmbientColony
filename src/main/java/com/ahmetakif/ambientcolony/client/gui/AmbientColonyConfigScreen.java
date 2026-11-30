@@ -383,11 +383,7 @@ public class AmbientColonyConfigScreen extends Screen {
         AmbientColonyConfig.SPEC.save();
 
         if (AmbientColonyMod.getAudioDirector() != null) {
-            if (!enabled) {
-                AmbientColonyMod.getAudioDirector().stopAllSounds();
-            } else {
-                AmbientColonyMod.getAudioDirector().onConfigChanged();
-            }
+            AmbientColonyMod.getAudioDirector().onConfigChanged();
         }
         onClose();
     }

@@ -338,7 +338,6 @@ public class AudioDirector {
             scheduleColonyEventSequence(trigger, listenerPos, masterVolume);
         }
 
-        // Score and schedule ambient building layers within remaining voice budget.
         int remainingBudget = maxConcurrent - playbackBridge.getActiveSoundCount();
         List<TrackedBuildingCandidate> candidates = scanResult.candidates();
         boolean isRaiding = colony.isRaiding();

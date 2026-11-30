@@ -23,7 +23,6 @@ public class ColonyAcousticSoundInstance extends AbstractTickableSoundInstance {
     private final BlockPos buildingId;
     @Nullable
     private final Integer anchorEntityId;
-    private final boolean colonyEvent;
 
     public ColonyAcousticSoundInstance(
             SoundEvent soundEvent,
@@ -32,8 +31,7 @@ public class ColonyAcousticSoundInstance extends AbstractTickableSoundInstance {
             Vec3 initialPos,
             float volume,
             float pitch,
-            @Nullable Integer anchorEntityId,
-            boolean colonyEvent
+            @Nullable Integer anchorEntityId
     ) {
         super(
                 Objects.requireNonNull(soundEvent, "soundEvent must not be null"),
@@ -43,7 +41,6 @@ public class ColonyAcousticSoundInstance extends AbstractTickableSoundInstance {
         this.buildingId = Objects.requireNonNull(buildingId, "buildingId must not be null");
         Objects.requireNonNull(initialPos, "initialPos must not be null");
         this.anchorEntityId = anchorEntityId;
-        this.colonyEvent = colonyEvent;
 
         this.relative = false;
         this.attenuation = SoundInstance.Attenuation.LINEAR;
@@ -78,15 +75,6 @@ public class ColonyAcousticSoundInstance extends AbstractTickableSoundInstance {
 
     public BlockPos getBuildingId() {
         return buildingId;
-    }
-
-    public boolean isColonyEvent() {
-        return colonyEvent;
-    }
-
-    @Nullable
-    public Integer getAnchorEntityId() {
-        return anchorEntityId;
     }
 
     /**

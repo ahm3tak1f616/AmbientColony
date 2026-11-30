@@ -294,7 +294,7 @@ public class ColonyEventTracker {
 
         BlockPos townHallPos = townHall.getID();
         Vec3 anchor = resolveBelfryAnchor(level, townHallPos);
-        if (!isWithinColonyWideRange(anchor, listenerPos)) {
+        if (isOutsideColonyWideRange(anchor, listenerPos)) {
             return null;
         }
 
@@ -403,7 +403,7 @@ public class ColonyEventTracker {
         }
 
         Vec3 anchorPos = Vec3.atCenterOf(anchorId);
-        if (!isWithinColonyWideRange(anchorPos, listenerPos)) {
+        if (isOutsideColonyWideRange(anchorPos, listenerPos)) {
             return null;
         }
 
@@ -418,9 +418,9 @@ public class ColonyEventTracker {
         return lastRaidHornGameTime == Long.MIN_VALUE || (gameTime - lastRaidHornGameTime) >= RAID_HORN_COOLDOWN_TICKS;
     }
 
-    private static boolean isWithinColonyWideRange(Vec3 anchorPos, Vec3 listenerPos) {
+    private static boolean isOutsideColonyWideRange(Vec3 anchorPos, Vec3 listenerPos) {
         double maxDistance = PropagationTier.COLONY_WIDE.getAttenuationDistance() * 1.15;
-        return anchorPos.distanceToSqr(listenerPos) <= maxDistance * maxDistance;
+        return anchorPos.distanceToSqr(listenerPos) > maxDistance * maxDistance;
     }
 
     private static boolean isRainingOrThundering(ClientLevel level) {

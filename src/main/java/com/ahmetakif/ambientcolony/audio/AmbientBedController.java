@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -467,7 +468,6 @@ public class AmbientBedController {
             }
         }
 
-        // Update approach dwell counters only for non-active buildings within attenuationDistance.
         approachScanCounts.keySet().removeIf(id -> {
             if (activeBuildingBeds.containsKey(id)) {
                 return true;
@@ -492,9 +492,8 @@ public class AmbientBedController {
         }
 
         List<ContenderSlot> contenders = new ArrayList<>();
-        Set<BlockPos> handledActiveIds = new java.util.HashSet<>();
+        Set<BlockPos> handledActiveIds = new HashSet<>();
 
-        // Check existing active beds for force-drain, distance hysteresis, and eligibility grace.
         Iterator<Map.Entry<BlockPos, ActiveBuildingBed>> activeIt = activeBuildingBeds.entrySet().iterator();
         while (activeIt.hasNext()) {
             ActiveBuildingBed active = activeIt.next().getValue();
@@ -573,7 +572,6 @@ public class AmbientBedController {
             }
         }
 
-        // Add newly eligible buildings that have completed the 2-scan approach dwell.
         for (EvaluatedBedCandidate evaluated : evaluatedById.values()) {
             BlockPos id = evaluated.building().buildingId();
             if (handledActiveIds.contains(id)) {
@@ -609,7 +607,6 @@ public class AmbientBedController {
             winners.put(contender.buildingId(), contender);
         }
 
-        // Immediately drain active beds that lost their slot or SoundEvent uniqueness.
         Iterator<Map.Entry<BlockPos, ActiveBuildingBed>> loserIt = activeBuildingBeds.entrySet().iterator();
         while (loserIt.hasNext()) {
             ActiveBuildingBed active = loserIt.next().getValue();
@@ -619,7 +616,6 @@ public class AmbientBedController {
             }
         }
 
-        // Apply winners: update existing, crossfade bed-type switches, or start new beds.
         for (ContenderSlot winner : winners.values()) {
             ActiveBuildingBed existing = activeBuildingBeds.get(winner.buildingId());
             if (existing != null && existing.bedType == winner.bedType()) {
@@ -704,7 +700,7 @@ public class AmbientBedController {
         boolean isEvening = eventTracker.isEvening(level);
         boolean isLateNight = eventTracker.isLateNight(level);
         boolean isEveningOrNight = eventTracker.matchesTimeWindow(level, TimeWindow.EVENING_AND_NIGHT);
-        boolean isRaining = !eventTracker.matchesWeatherRule(level, com.ahmetakif.ambientcolony.model.WeatherRule.CLEAR_ONLY);
+        boolean isRaining = level.isRaining() || level.isThundering();
         boolean hasActiveWorkerInside = !requireActiveCitizen || building.activeAssignedInsideCount() > 0;
         boolean hasAssignedOrInside = !requireActiveCitizen || building.hasAssignedCitizens() || building.totalInsideOccupancy() > 0;
         int occ = building.awakeOccupancy();

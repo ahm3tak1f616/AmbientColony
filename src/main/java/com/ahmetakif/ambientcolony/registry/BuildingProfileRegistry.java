@@ -33,16 +33,6 @@ public class BuildingProfileRegistry {
     }
 
     /**
-     * Looks up a registered profile by building registry path (or namespaced ID).
-     */
-    public Optional<BuildingAcousticProfile> getProfile(@Nullable String registryPath) {
-        if (registryPath == null || registryPath.isBlank()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(profiles.get(normalizeKey(registryPath)));
-    }
-
-    /**
      * Looks up a registered profile for a MineColonies {@link IBuildingView}.
      */
     public Optional<BuildingAcousticProfile> getProfile(@Nullable IBuildingView buildingView) {
@@ -59,14 +49,6 @@ public class BuildingProfileRegistry {
 
     public boolean isEmpty() {
         return profiles.isEmpty();
-    }
-
-    public int size() {
-        return profiles.size();
-    }
-
-    public void clear() {
-        profiles.clear();
     }
 
     /**

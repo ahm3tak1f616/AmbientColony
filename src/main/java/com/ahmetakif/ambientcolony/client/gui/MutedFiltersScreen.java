@@ -106,15 +106,10 @@ public class MutedFiltersScreen extends Screen {
     }
 
     private String normalizeEntry(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isBlank()) {
             return "";
         }
-        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        if (trimmed.isEmpty()) {
-            return "";
-        }
-        int colon = trimmed.indexOf(':');
-        return colon >= 0 ? trimmed.substring(colon + 1) : trimmed;
+        return BuildingProfileRegistry.normalizeKey(raw);
     }
 
     private Component text(String key, Object... args) {

@@ -118,6 +118,9 @@ public class ColonyAcousticTracker {
     private record InsideCounts(int totalInside, int awakeInside, int workingInside) {
     }
 
+    private record ResolvedCitizen(ICitizenDataView citizen, @Nullable AbstractEntityCitizen liveEntity, Vec3 pos) {
+    }
+
     /**
      * Result of a single client colony scan.
      */
@@ -280,7 +283,6 @@ public class ColonyAcousticTracker {
             double maxScanRadiusSq,
             boolean requireActiveCitizen
     ) {
-
         return switch (profile.anchorMode()) {
             case ACTIVE_CITIZEN -> evaluateActiveCitizenBuilding(
                     level, colony, building, profile, buildingAabb, listenerPos, maxScanRadiusSq, requireActiveCitizen
@@ -317,31 +319,22 @@ public class ColonyAcousticTracker {
         double bestDistSq = Double.MAX_VALUE;
 
         for (int citizenId : building.getAllAssignedCitizens()) {
-            ICitizenDataView citizen = colony.getCitizen(citizenId);
-            if (citizen == null) {
+            ResolvedCitizen resolved = resolveCitizenInside(level, colony.getCitizen(citizenId), buildingAabb);
+            if (resolved == null) {
                 continue;
             }
-
-            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
-            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
-            if (!buildingAabb.contains(citizenPos)) {
-                continue;
-            }
-
-            if (requireActiveCitizen && profile.requireWorkingStatus() && !isActivelyWorking(citizen, liveEntity, isMilitary)) {
-                continue;
-            }
-            if (liveEntity != null && !liveEntity.isAlive()) {
+            if (requireActiveCitizen && profile.requireWorkingStatus()
+                    && !isActivelyWorking(resolved.citizen(), resolved.liveEntity(), isMilitary)) {
                 continue;
             }
 
             activeCount++;
-            double distSq = citizenPos.distanceToSqr(listenerPos);
+            double distSq = resolved.pos().distanceToSqr(listenerPos);
             if (distSq <= maxScanRadiusSq && distSq < bestDistSq) {
                 bestDistSq = distSq;
-                bestAnchor = citizenPos;
-                bestEntityId = liveEntity != null ? liveEntity.getId() : null;
-                bestMoving = isCitizenMoving(liveEntity);
+                bestAnchor = resolved.pos();
+                bestEntityId = resolved.liveEntity() != null ? resolved.liveEntity().getId() : null;
+                bestMoving = isCitizenMoving(resolved.liveEntity());
             }
         }
 
@@ -349,21 +342,13 @@ public class ColonyAcousticTracker {
             return null;
         }
 
-        if (bestAnchor == null) {
-            if (requireActiveCitizen) {
-                return null;
-            }
-            bestAnchor = buildingAabb.getCenter();
-            bestDistSq = bestAnchor.distanceToSqr(listenerPos);
-            if (bestDistSq > maxScanRadiusSq) {
-                return null;
-            }
-        }
-
-        return new TrackedBuildingCandidate(
-                building.getID(),
+        return finalizeCitizenCandidate(
+                building,
                 profile,
-                building.getBuildingLevel(),
+                buildingAabb,
+                listenerPos,
+                maxScanRadiusSq,
+                requireActiveCitizen,
                 activeCount,
                 bestAnchor,
                 bestDistSq,
@@ -432,6 +417,35 @@ public class ColonyAcousticTracker {
             return null;
         }
 
+        return finalizeCitizenCandidate(
+                building,
+                profile,
+                buildingAabb,
+                listenerPos,
+                maxScanRadiusSq,
+                requireActiveCitizen,
+                activeCount,
+                bestAnchor,
+                bestDistSq,
+                bestEntityId,
+                bestMoving
+        );
+    }
+
+    @Nullable
+    private static TrackedBuildingCandidate finalizeCitizenCandidate(
+            IBuildingView building,
+            BuildingAcousticProfile profile,
+            AABB buildingAabb,
+            Vec3 listenerPos,
+            double maxScanRadiusSq,
+            boolean requireActiveCitizen,
+            int activeCount,
+            @Nullable Vec3 bestAnchor,
+            double bestDistSq,
+            @Nullable Integer bestEntityId,
+            boolean bestMoving
+    ) {
         if (bestAnchor == null) {
             if (requireActiveCitizen) {
                 return null;
@@ -536,19 +550,8 @@ public class ColonyAcousticTracker {
     ) {
         int active = 0;
         for (int citizenId : building.getAllAssignedCitizens()) {
-            ICitizenDataView citizen = colony.getCitizen(citizenId);
-            if (citizen == null) {
-                continue;
-            }
-            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
-            if (liveEntity != null && !liveEntity.isAlive()) {
-                continue;
-            }
-            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
-            if (!buildingAabb.contains(citizenPos)) {
-                continue;
-            }
-            if (isActivelyWorking(citizen, liveEntity, isMilitary)) {
+            ResolvedCitizen resolved = resolveCitizenInside(level, colony.getCitizen(citizenId), buildingAabb);
+            if (resolved != null && isActivelyWorking(resolved.citizen(), resolved.liveEntity(), isMilitary)) {
                 active++;
             }
         }
@@ -591,32 +594,23 @@ public class ColonyAcousticTracker {
         Set<Integer> countedEntityIds = null;
 
         for (ICitizenDataView citizen : colony.getCitizens().values()) {
-            if (citizen == null) {
-                continue;
-            }
-
-            AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
-            if (liveEntity != null && !liveEntity.isAlive()) {
-                continue;
-            }
-
-            Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
-            if (!buildingAabb.contains(citizenPos)) {
+            ResolvedCitizen resolved = resolveCitizenInside(level, citizen, buildingAabb);
+            if (resolved == null) {
                 continue;
             }
 
             totalInside++;
-            if (isCitizenAwake(citizen, liveEntity)) {
+            if (isCitizenAwake(resolved.citizen(), resolved.liveEntity())) {
                 awakeInside++;
             }
-            if (isActivelyWorking(citizen, liveEntity, isMilitary)) {
+            if (isActivelyWorking(resolved.citizen(), resolved.liveEntity(), isMilitary)) {
                 workingInside++;
             }
-            if (liveEntity != null) {
+            if (resolved.liveEntity() != null) {
                 if (countedEntityIds == null) {
                     countedEntityIds = new HashSet<>();
                 }
-                countedEntityIds.add(liveEntity.getId());
+                countedEntityIds.add(resolved.liveEntity().getId());
             }
         }
 
@@ -653,8 +647,7 @@ public class ColonyAcousticTracker {
             BlockEntity blockEntity = level.getBlockEntity(hutPos);
             if (blockEntity instanceof AbstractTileEntityColonyBuilding colonyTile) {
                 Tuple<BlockPos, BlockPos> corners = colonyTile.getInWorldCorners();
-                if (corners != null && corners.getA() != null && corners.getB() != null
-                        && (!corners.getA().equals(hutPos) || !corners.getB().equals(hutPos))) {
+                if (corners != null && (!corners.getA().equals(hutPos) || !corners.getB().equals(hutPos))) {
                     return AABB.encapsulatingFullBlocks(corners.getA(), corners.getB()).inflate(BUILDING_AABB_PADDING);
                 }
             }
@@ -662,6 +655,26 @@ public class ColonyAcousticTracker {
 
         return AABB.encapsulatingFullBlocks(hutPos, hutPos)
                 .inflate(FALLBACK_HUT_HORIZONTAL_RADIUS, FALLBACK_HUT_VERTICAL_RADIUS, FALLBACK_HUT_HORIZONTAL_RADIUS);
+    }
+
+    @Nullable
+    private static ResolvedCitizen resolveCitizenInside(
+            ClientLevel level,
+            @Nullable ICitizenDataView citizen,
+            AABB buildingAabb
+    ) {
+        if (citizen == null) {
+            return null;
+        }
+        AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+        if (liveEntity != null && !liveEntity.isAlive()) {
+            return null;
+        }
+        Vec3 pos = resolveCitizenPos(citizen, liveEntity);
+        if (!buildingAabb.contains(pos)) {
+            return null;
+        }
+        return new ResolvedCitizen(citizen, liveEntity, pos);
     }
 
     @Nullable

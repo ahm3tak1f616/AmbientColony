@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] — 2026-11-30
+## 1.1.0 — 2026-11-30
 
 ### Added
 
@@ -11,7 +11,7 @@
 ### Changed
 
 - **Open-Air Belfry Colony Bells & Tolling Sequences:** Town Hall bells now anchor `+3.0` blocks above the highest solid roof block in open sky (with a safe subterranean fallback), bypass `maxConcurrentSounds` voice caps alongside raid horns, raise `COLONY_WIDE` `attenuation_distance` to `96` blocks, and ring resonant multi-toll sequences (2 bright morning tolls `2.0s` apart; 3 warmer evening tolls `2.1s` apart).
-- **Late-Night Tavern Quiet Hours:** Evening (`12000–15500` ticks) stays lively while late night (`15500–23000` ticks) fades out `bed/tavern_chatter_bed` on `tavern` and `cook`, suppresses social/entertainment one-shots (`tavern_murmur_soft`, `tavern_murmur_lively`, `mug_clink`, `lute_strum_distant`, `dishes_clatter`) on both buildings, and leaves a soft `0.55x` `bed/hearth_loop_bed` at the tavern.
+- **Late-Night Quiet Hours & Night-Time Gating:** Evening (`12000–15500` ticks) stays lively while late night (`15500–23000` ticks) fades out `bed/tavern_chatter_bed` on `tavern` and `cook`, suppresses tavern/cook social and bakery/kitchen active-prep one-shots (`tavern_murmur_soft`, `tavern_murmur_lively`, `mug_clink`, `lute_strum_distant`, `dishes_clatter`, `sifter_shake`, `furnace_roar`, `kitchen_chop`, `pot_simmer`) while leaving soft `0.55x` `bed/hearth_loop_bed` and `hearth_crackle` intact, and restricts daytime-only study, logistics, fishing, floral, and livestock work layers (`university`, `library`, `townhall`, `warehouse`, `fisherman`, `florist`, `cowboy`, `shepherd`, `swineherder`, `chickenherder`) to `DAY_ONLY`.
 
 ### Fixed
 

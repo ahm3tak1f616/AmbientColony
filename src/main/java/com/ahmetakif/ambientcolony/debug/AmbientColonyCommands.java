@@ -70,11 +70,7 @@ public final class AmbientColonyCommands {
 
         AudioDirector director = AmbientColonyMod.getAudioDirector();
         if (director != null) {
-            if (!nextEnabled) {
-                director.stopAllSounds();
-            } else {
-                director.onConfigChanged();
-            }
+            director.onConfigChanged();
         }
 
         context.getSource().sendSuccess(

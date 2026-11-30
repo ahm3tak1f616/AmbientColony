@@ -167,9 +167,9 @@ public final class DefaultBuildingProfiles {
                 ModBuildings.DELIVERYMAN_ID, SoundCategoryType.CRAFT, SoundAnchorMode.WORKSITE_CITIZEN,
                 1, true, 135,
                 List.of(
-                        movingLayer(ModSounds.GATHERING_CRATE_DRAG, 1, PropagationTier.LOCAL, 1.3f, 0.95f, 1.08f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        movingLayer(ModSounds.MILITARY_LEATHER_ARMOR, 3, PropagationTier.INTIMATE, 1.2f, 0.98f, 1.08f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        movingLayer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 5, PropagationTier.INTIMATE, 0.8f, 0.96f, 1.05f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
+                        movingLayer(ModSounds.GATHERING_CRATE_DRAG, 1, PropagationTier.LOCAL, 1.3f, 0.95f, 1.08f, 0.75f),
+                        movingLayer(ModSounds.MILITARY_LEATHER_ARMOR, 3, PropagationTier.INTIMATE, 1.2f, 0.98f, 1.08f, 0.80f),
+                        movingLayer(ModSounds.CIVIC_PARCHMENT_RUSTLE, 5, PropagationTier.INTIMATE, 0.8f, 0.96f, 1.05f, 0.75f)
                 )
         ));
     }
@@ -551,8 +551,8 @@ public final class DefaultBuildingProfiles {
                 1, true, 160,
                 List.of(
                         layer(ModSounds.MILITARY_LEATHER_ARMOR, 1, PropagationTier.INTIMATE, 1.3f, 0.94f, 1.05f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1, PropagationTier.CARRYING, 1.1f, 0.94f, 1.08f, 0.90f),
-                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1, PropagationTier.CARRYING, 1.1f, 0.95f, 1.08f, 0.90f),
+                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1.1f, 0.94f),
+                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1.1f, 0.95f),
                         layer(ModSounds.MILITARY_CHAINMAIL_CLINK, 1, PropagationTier.LOCAL, 1.2f, 0.94f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.MILITARY_PLATE_ARMOR, 5, PropagationTier.LOCAL, 1.1f, 0.90f, 1.00f, 0.85f, TimeWindow.ANY, WeatherRule.ANY)
                 )
@@ -563,7 +563,7 @@ public final class DefaultBuildingProfiles {
                 1, false, 145,
                 List.of(
                         layer(ModSounds.MILITARY_LEATHER_ARMOR, 1, PropagationTier.INTIMATE, 1.2f, 0.92f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1, PropagationTier.CARRYING, 1.0f, 0.94f, 1.08f, 0.90f),
+                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1.0f, 0.94f),
                         layer(ModSounds.MILITARY_CHAINMAIL_CLINK, 1, PropagationTier.LOCAL, 1.3f, 0.92f, 1.04f, 0.85f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.MILITARY_PLATE_ARMOR, 5, PropagationTier.LOCAL, 1.2f, 0.88f, 0.98f, 0.85f, TimeWindow.ANY, WeatherRule.ANY)
                 )
@@ -574,8 +574,8 @@ public final class DefaultBuildingProfiles {
                 1, true, 150,
                 List.of(
                         layer(ModSounds.MILITARY_LEATHER_ARMOR, 1, PropagationTier.INTIMATE, 1.2f, 0.94f, 1.06f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1, PropagationTier.CARRYING, 1.1f, 0.94f, 1.08f, 0.90f),
-                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1, PropagationTier.CARRYING, 1.1f, 0.95f, 1.08f, 0.90f),
+                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1.1f, 0.94f),
+                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1.1f, 0.95f),
                         layer(ModSounds.MILITARY_CHAINMAIL_CLINK, 1, PropagationTier.LOCAL, 1.2f, 0.94f, 1.05f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.MILITARY_PLATE_ARMOR, 5, PropagationTier.LOCAL, 1.1f, 0.90f, 1.00f, 0.85f, TimeWindow.ANY, WeatherRule.ANY)
                 )
@@ -608,8 +608,8 @@ public final class DefaultBuildingProfiles {
                 List.of(
                         layer(ModSounds.MILITARY_LEATHER_ARMOR, 1, PropagationTier.INTIMATE, 1.2f, 0.94f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.CIVIC_IRON_GATE_CREAK, 1, PropagationTier.LOCAL, 0.9f, 0.86f, 0.96f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1, PropagationTier.CARRYING, 1.0f, 0.94f, 1.08f, 0.90f),
-                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1, PropagationTier.CARRYING, 1.0f, 0.95f, 1.08f, 0.90f),
+                        raidLayer(ModSounds.MILITARY_BOW_RELEASE, 1.0f, 0.94f),
+                        raidLayer(ModSounds.MILITARY_SWORD_STEEL_CLASH, 1.0f, 0.95f),
                         layer(ModSounds.MILITARY_CHAINMAIL_CLINK, 3, PropagationTier.LOCAL, 1.2f, 0.92f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSounds.MILITARY_PLATE_ARMOR, 5, PropagationTier.LOCAL, 1.0f, 0.90f, 1.00f, 0.85f, TimeWindow.ANY, WeatherRule.ANY)
                 )
@@ -682,23 +682,17 @@ public final class DefaultBuildingProfiles {
             float weight,
             float pitchMin,
             float pitchMax,
-            float volumeMultiplier,
-            TimeWindow timeWindow,
-            WeatherRule weatherRule
+            float volumeMultiplier
     ) {
-        return createLayer(sound, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.MOVING_ONLY, false);
+        return createLayer(sound, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, TimeWindow.ANY, WeatherRule.ANY, MovementRule.MOVING_ONLY, false);
     }
 
     private static SoundLayer raidLayer(
             DeferredHolder<SoundEvent, SoundEvent> sound,
-            int minLevel,
-            PropagationTier tier,
             float weight,
-            float pitchMin,
-            float pitchMax,
-            float volumeMultiplier
+            float pitchMin
     ) {
-        return createLayer(sound, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, TimeWindow.ANY, WeatherRule.ANY, MovementRule.ANY, true);
+        return createLayer(sound, 1, PropagationTier.CARRYING, weight, pitchMin, 1.08f, 0.90f, TimeWindow.ANY, WeatherRule.ANY, MovementRule.ANY, true);
     }
 
     private static SoundLayer createLayer(

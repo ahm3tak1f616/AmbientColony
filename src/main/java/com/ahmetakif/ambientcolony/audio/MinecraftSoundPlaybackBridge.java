@@ -14,10 +14,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -34,12 +32,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
 
     @Override
     public int getActiveSoundCount() {
-        SoundManager soundManager = getSoundManagerOrNull();
-        if (soundManager == null) {
-            activeInstances.clear();
-            return 0;
-        }
-        pruneInactive(soundManager);
+        pruneInactive(Minecraft.getInstance().getSoundManager());
         return activeInstances.size();
     }
 
@@ -48,12 +41,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
         if (buildingId == null) {
             return false;
         }
-        SoundManager soundManager = getSoundManagerOrNull();
-        if (soundManager == null) {
-            activeInstances.clear();
-            return false;
-        }
-        pruneInactive(soundManager);
+        pruneInactive(Minecraft.getInstance().getSoundManager());
         for (ColonyAcousticSoundInstance instance : activeInstances) {
             if (instance.getBuildingId().equals(buildingId)) {
                 return true;
@@ -97,7 +85,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
         }
 
         ResourceLocation soundId = request.layer().soundId();
-        if (!hasValidSoundEvent(soundManager, soundId)) {
+        if (isMissingSoundEvent(soundManager, soundId)) {
             if (AmbientColonyConfig.DEBUG.debugLogging.get()) {
                 AmbientColonyMod.LOGGER.debug("[MinecraftSoundPlaybackBridge] Skipped missing sound {}", soundId);
             }
@@ -119,8 +107,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
                 request.position(),
                 adjustedVolume,
                 request.computedPitch(),
-                request.anchorEntityId(),
-                request.isColonyEvent()
+                request.anchorEntityId()
         );
 
         soundManager.play(instance);
@@ -160,9 +147,9 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
         }
 
         SoundManager soundManager = minecraft.getSoundManager();
-        if (!hasValidSoundEvent(soundManager, instance.getLocation())) {
+        if (isMissingSoundEvent(soundManager, instance.getLocation())) {
             if (AmbientColonyConfig.DEBUG.debugLogging.get()) {
-                AmbientColonyMod.LOGGER.debug("[MinecraftSoundPlaybackBridge] Skipped missing bed sound {}", instance.getLocation());
+                AmbientColonyMod.LOGGER.debug("[MinecraftSoundPlaybackBridge] Skipped missing ambient loop {}", instance.getLocation());
             }
             return false;
         }
@@ -175,7 +162,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
 
         if (AmbientColonyConfig.DEBUG.debugLogging.get()) {
             AmbientColonyMod.LOGGER.debug(
-                    "[MinecraftSoundPlaybackBridge] Started bed {} (building={}, target={}, pitch={}, source={})",
+                    "[MinecraftSoundPlaybackBridge] Started ambient loop {} (building={}, target={}, pitch={}, source={})",
                     instance.getSoundId(),
                     instance.getBuildingId(),
                     String.format(Locale.ROOT, "%.2f", instance.getTargetVolume()),
@@ -192,10 +179,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
             return;
         }
         instance.markStopped();
-        SoundManager soundManager = getSoundManagerOrNull();
-        if (soundManager != null) {
-            soundManager.stop(instance);
-        }
+        Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
     @Override
@@ -203,8 +187,7 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
         if (instance == null || instance.isStopped()) {
             return false;
         }
-        SoundManager soundManager = getSoundManagerOrNull();
-        return soundManager != null && soundManager.isActive(instance);
+        return Minecraft.getInstance().getSoundManager().isActive(instance);
     }
 
     @Override
@@ -219,35 +202,21 @@ public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
 
     @Override
     public void stopAll() {
-        SoundManager soundManager = getSoundManagerOrNull();
+        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
         for (ColonyAcousticSoundInstance instance : activeInstances) {
             instance.markStopped();
-            if (soundManager != null) {
-                soundManager.stop(instance);
-            }
+            soundManager.stop(instance);
         }
         activeInstances.clear();
     }
 
     private void pruneInactive(SoundManager soundManager) {
-        Iterator<ColonyAcousticSoundInstance> iterator = activeInstances.iterator();
-        while (iterator.hasNext()) {
-            ColonyAcousticSoundInstance instance = iterator.next();
-            if (instance.isStopped() || !soundManager.isActive(instance)) {
-                iterator.remove();
-            }
-        }
+        activeInstances.removeIf(instance -> instance.isStopped() || !soundManager.isActive(instance));
     }
 
-    @Nullable
-    private static SoundManager getSoundManagerOrNull() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return minecraft != null ? minecraft.getSoundManager() : null;
-    }
-
-    private static boolean hasValidSoundEvent(SoundManager soundManager, ResourceLocation soundId) {
+    private static boolean isMissingSoundEvent(SoundManager soundManager, ResourceLocation soundId) {
         WeighedSoundEvents weighed = soundManager.getSoundEvent(soundId);
-        return weighed != null && weighed.getWeight() > 0;
+        return weighed == null || weighed.getWeight() <= 0;
     }
 
     private static boolean isChannelAudible(Minecraft minecraft, SoundSource source) {
