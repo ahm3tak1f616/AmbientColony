@@ -146,7 +146,7 @@ public final class AmbientColonyConfig {
 
             maxConcurrentSounds = builder
                     .comment("Maximum number of simultaneous AmbientColony sound instances.")
-                    .defineInRange("maxConcurrentSounds", 6, 1, 16);
+                    .defineInRange("maxConcurrentSounds", 8, 1, 16);
 
             scanIntervalTicks = builder
                     .comment("Interval in client ticks between colony acoustic scans.")

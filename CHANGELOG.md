@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 — Unreleased
+
+### Changed
+
+- Raised baseline tier volumes and attenuation distances so colony streets sound lively without indoor clipping: `INTIMATE` (`8` → `12` blocks, `0.60–0.85`, bridge cap `0.60` → `0.95`), `LOCAL` (`16` → `24` blocks, `0.80–1.00`), and `CARRYING` (`0.95–1.20` at `36` blocks), with matching `sounds.json` `attenuation_distance` updates.
+- Enabled L1 street-level `LOCAL` presence on `tavern`, `school`, `kitchen`, `guardtower`, `barracks`, and `barrackstower`, lowered `minOccupancy` (`2` → `1`) on `tavern`, `school`, and `cook`, and allowed occupied `home` buildings to emit subtle daytime ambience (`240` ticks) while residents are out at work.
+- Tuned pacing and concurrency: raised `maxConcurrentSounds` default (`6` → `8`) and per-scan dispatch limit (`2` → `3`), smoothed the level cooldown curve (`1.25x..0.75x` → `1.05x..0.75x`), and trimmed active building `baseCooldownTicks` by ~25% (`100–220` ticks).
+
+### Fixed
+
+- Aligned `AudioDirector` layer culling with `MinecraftSoundPlaybackBridge` `attenuationDistance` (`1.0x` instead of `1.15x`), preventing `INTIMATE` layers from being selected only to be rejected at playback.
+
 ## 1.0.1 — 2026-11-29
 
 ### Added

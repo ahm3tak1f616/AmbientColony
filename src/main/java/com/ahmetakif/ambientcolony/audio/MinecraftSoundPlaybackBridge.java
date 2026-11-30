@@ -25,7 +25,7 @@ import java.util.Locale;
  * Real Minecraft 1.21.1 {@link SoundPlaybackBridge} backed by {@link SoundManager} and {@link ColonyAcousticSoundInstance}.
  */
 public class MinecraftSoundPlaybackBridge implements SoundPlaybackBridge {
-    private static final float INTIMATE_MAX_VOLUME = 0.60f;
+    private static final float INTIMATE_MAX_VOLUME = 0.95f;
     private static final float LOCAL_MAX_VOLUME = 1.50f;
     private static final float CARRYING_MAX_VOLUME = 1.50f;
     private static final float COLONY_WIDE_MAX_VOLUME = 2.00f;

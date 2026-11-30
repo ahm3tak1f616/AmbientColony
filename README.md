@@ -30,7 +30,7 @@ Town Halls ring morning and evening colony bells, and the nearest guard building
 </td>
 <td valign="top">
 <h3>🎧 Built for modded audio</h3>
-Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>8</code>, <code>16</code>, <code>36</code>, <code>80</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, and uses <code>"stream": false</code> so it never touches AmbientSounds' streaming channels.
+Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>80</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, and uses <code>"stream": false</code> so it never touches AmbientSounds' streaming channels.
 </td>
 </tr>
 </table>

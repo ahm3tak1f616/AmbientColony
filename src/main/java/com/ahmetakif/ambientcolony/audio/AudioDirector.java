@@ -44,8 +44,7 @@ import java.util.Objects;
  * enforces voice budgets/cooldowns, and dispatches {@link AcousticPlayRequest}s to a {@link SoundPlaybackBridge}.
  */
 public class AudioDirector {
-    private static final int MAX_SOUNDS_PER_SCAN = 2;
-    private static final double PROPAGATION_DISTANCE_MARGIN = 1.15;
+    private static final int MAX_SOUNDS_PER_SCAN = 3;
     private static final float COOLDOWN_JITTER_MIN = 0.80f;
     private static final float COOLDOWN_JITTER_RANGE = 0.40f;
     private static final int MAX_RECENT_PLAYED_LOG = 8;
@@ -444,7 +443,7 @@ public class AudioDirector {
             if (layer.movementRule() == MovementRule.MOVING_ONLY && !citizenMoving) {
                 continue;
             }
-            double maxHearingDistance = layer.propagationTier().getAttenuationDistance() * PROPAGATION_DISTANCE_MARGIN;
+            double maxHearingDistance = layer.propagationTier().getAttenuationDistance();
             if (distance > maxHearingDistance) {
                 continue;
             }
@@ -531,7 +530,7 @@ public class AudioDirector {
     private long computeNextCooldown(TrackedBuildingCandidate candidate, boolean scaleWithLevel, boolean isRaiding) {
         int baseCooldown = candidate.profile().baseCooldownTicks();
         float levelMultiplier = scaleWithLevel
-                ? Math.max(0.75f, 1.25f - (candidate.buildingLevel() - 1) * 0.125f)
+                ? Math.max(0.75f, 1.05f - (candidate.buildingLevel() - 1) * 0.075f)
                 : 1.0f;
         float raidMultiplier = (isRaiding && candidate.profile().category() == SoundCategoryType.MILITARY)
                 ? RAID_MILITARY_COOLDOWN_MULTIPLIER

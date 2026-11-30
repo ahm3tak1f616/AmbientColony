@@ -10,6 +10,7 @@ import com.ahmetakif.ambientcolony.registry.BuildingProfileRegistry;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
+import com.minecolonies.api.colony.buildings.ModBuildings;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.entity.citizen.VisibleCitizenStatus;
@@ -368,7 +369,11 @@ public class ColonyAcousticTracker {
 
         int occupancy = countCitizensInsideBuilding(level, colony, building, buildingAabb, profile, requireActiveCitizen);
         if (requireActiveCitizen && occupancy < profile.minOccupancy()) {
-            return null;
+            boolean allowOccupiedHome = ModBuildings.HOME_ID.equals(profile.buildingRegistryId())
+                    && hasAssignedResident(colony, building);
+            if (!allowOccupiedHome) {
+                return null;
+            }
         }
 
         return new TrackedBuildingCandidate(
@@ -380,6 +385,15 @@ public class ColonyAcousticTracker {
                 distSq,
                 null
         );
+    }
+
+    private static boolean hasAssignedResident(IColonyView colony, IBuildingView building) {
+        for (int citizenId : building.getAllAssignedCitizens()) {
+            if (colony.getCitizen(citizenId) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int countCitizensInsideBuilding(

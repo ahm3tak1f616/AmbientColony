@@ -7,15 +7,15 @@ public enum PropagationTier {
     /**
      * Indoor details (pages, utensils, quiet creaks) that stay inside the room.
      */
-    INTIMATE(8, 0.35f, 0.55f),
+    INTIMATE(12, 0.60f, 0.85f),
     /**
      * Standard craft and social sounds, audible inside and just outside the building.
      */
-    LOCAL(16, 0.55f, 0.80f),
+    LOCAL(24, 0.80f, 1.00f),
     /**
      * Loud outdoor or heavy craft sounds (anvil, quarry, sawmill, combat training).
      */
-    CARRYING(36, 0.80f, 1.05f),
+    CARRYING(36, 0.95f, 1.20f),
     /**
      * Colony-wide signals such as town hall bells and guard tower raid horns.
      */
