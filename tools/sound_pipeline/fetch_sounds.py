@@ -266,8 +266,8 @@ def load_api_key(pipeline_dir: pathlib.Path) -> str:
 
 
 def parse_sounds_json(repo_root: pathlib.Path) -> tuple[dict[str, list[SoundVariantTarget]], int]:
-    sounds_json_path = repo_root / "src/main/resources/assets/ambientcolony/sounds.json"
-    sounds_dir = repo_root / "src/main/resources/assets/ambientcolony/sounds"
+    sounds_json_path = repo_root / "common/src/main/resources/assets/ambientcolony/sounds.json"
+    sounds_dir = repo_root / "common/src/main/resources/assets/ambientcolony/sounds"
     data = json.loads(sounds_json_path.read_text(encoding="utf-8"))
 
     targets_by_event: dict[str, list[SoundVariantTarget]] = {}

@@ -43,7 +43,7 @@ jobs:
         with:
           name: ${{ needs.build.outputs.artifact-name }}
           path: build/libs
-      - name: Apply standard release title and attach jar
+      - name: Apply standard release title and attach both jars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}

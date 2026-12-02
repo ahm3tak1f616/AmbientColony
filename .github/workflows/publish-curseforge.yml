@@ -23,6 +23,18 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.20.1'
+            loader: forge
+            loader-name: Forge
+            java: '17'
+          - minecraft: '1.21.1'
+            loader: neoforge
+            loader-name: NeoForge
+            java: '21'
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -33,13 +45,13 @@ jobs:
         with:
           curseforge-id: '1838549'
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/ambientcolony-${{ inputs.mod-version }}-1.21.1-neoforge.jar
-          name: v${{ inputs.mod-version }} (NeoForge 1.21.1)
+          files: build/libs/ambientcolony-${{ inputs.mod-version }}-${{ matrix.minecraft }}-${{ matrix.loader }}.jar
+          name: v${{ inputs.mod-version }} (${{ matrix.loader-name }} ${{ matrix.minecraft }})
           version: ${{ inputs.mod-version }}
           version-type: ${{ inputs.release-type }}
           changelog: ${{ inputs.changelog }}
-          loaders: neoforge
-          game-versions: 1.21.1
-          java: '21'
+          loaders: ${{ matrix.loader }}
+          game-versions: ${{ matrix.minecraft }}
+          java: ${{ matrix.java }}
           dependencies: |
             minecolonies(required){modrinth:sSr0QEGx}{curseforge:245506}

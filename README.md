@@ -20,13 +20,13 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | Minecraft               | Loader             | Java | File ending                       | Status    |
 | ----------------------- | ------------------ | ---- | --------------------------------- | --------- |
 | <strong>1.21.1</strong> | NeoForge 21.1.268+ | 21   | <code>-1.21.1-neoforge.jar</code> | Available |
-| <strong>1.20.1</strong> | Forge              | 17   | <code>-1.20.1-forge.jar</code>    | Planned   |
+| <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | <code>-1.20.1-forge.jar</code>    | Available |
 
-1. Install **NeoForge 21.1.268+** and **MineColonies** for Minecraft 1.21.1.
-2. Drop the matching JAR (e.g., `ambientcolony-1.1.0-1.21.1-neoforge.jar`) into your client's `mods/` folder.
+1. Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies**.
+2. Drop the matching JAR (e.g., `ambientcolony-1.1.0-1.21.1-neoforge.jar` or `ambientcolony-1.1.0-1.20.1-forge.jar`) into your client's `mods/` folder.
 3. Launch the game and walk through your colony.
 
-**Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, NeoForge cleanly skips loading it with zero server impact.
+**Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT` / `displayTest="IGNORE_ALL_VERSION"`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, the loader cleanly skips initializing client systems with zero server impact.
 
 ## Settings
 
@@ -80,11 +80,11 @@ To replace sounds via a resource pack, override entries under `assets/ambientcol
 | <strong>MineColonies</strong>                         | Required   | Provides client colony, building, and citizen views.                                                                          |
 | <strong>Sound Physics Remastered / Perfected</strong> | Compatible | Uses mono 3D non-relative <code>SoundInstance</code>s with linear attenuation, stable building anchors, open-air belfry bells, and per-tier <code>attenuation_distance</code>. |
 | <strong>AmbientSounds / MAtmos</strong>                 | Compatible | Uses <code>"stream": false</code> (zero OpenAL streaming channels) and defaults to the <code>BLOCKS</code> mixer channel so environment ambience sliders never mute colony audio. |
-| <strong>Configured / Catalogue</strong>               | Compatible | Uses standard NeoForge <code>ModConfigSpec</code> and <code>IConfigScreenFactory</code>.                                      |
+| <strong>Configured / Catalogue</strong>               | Compatible | Uses standard <code>ModConfigSpec</code> / <code>ForgeConfigSpec</code> and native config screen factories.                                 |
 
 ## Help and support
 
-[**Report a bug**](https://github.com/ahm3tak1f616/AmbientColony/issues) with your Minecraft, NeoForge, MineColonies, and AmbientColony versions, reproduction steps, and a `latest.log` or `/ambientcolony status` output.
+[**Report a bug**](https://github.com/ahm3tak1f616/AmbientColony/issues) with your Minecraft, NeoForge/Forge, MineColonies, and AmbientColony versions, reproduction steps, and a `latest.log` or `/ambientcolony status` output.
 
 [Changelog](https://github.com/ahm3tak1f616/AmbientColony/blob/main/CHANGELOG.md) · [Sound Attributions](https://github.com/ahm3tak1f616/AmbientColony/blob/main/SOUNDS_LICENSE.md) · [Support development on Patreon](https://www.patreon.com/ahmetakif616)
 
@@ -93,7 +93,7 @@ To replace sounds via a resource pack, override entries under `assets/ambientcol
 
 ### Build from source
 
-Install **JDK 21** and run the Gradle wrapper from the repository root:
+Install **JDK 17** and **JDK 21**, then run the Gradle wrapper from the repository root:
 
 **Windows / PowerShell**
 
@@ -111,4 +111,4 @@ cd AmbientColony
 ./gradlew build --console=plain
 ```
 
-The production JAR is output to `build/libs/`.
+Production JARs are output to `neoforge-1.21.1/build/libs/`, `forge-1.20.1/build/libs/`, and collected into root `build/libs/`.
