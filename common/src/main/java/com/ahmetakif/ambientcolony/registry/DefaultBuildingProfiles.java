@@ -52,9 +52,9 @@ public final class DefaultBuildingProfiles {
                 List.of(
                         layer(ModSoundIds.SOCIAL_HEARTH_CRACKLE, 1, PropagationTier.LOCAL, 1.2f, 0.92f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSoundIds.SOCIAL_MUG_CLINK, 1, PropagationTier.LOCAL, 1.1f, 1.05f, 1.18f, 0.75f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSoundIds.SOCIAL_TAVERN_MURMUR_SOFT, 1, PropagationTier.LOCAL, 1.3f, 0.92f, 1.02f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
+                        crowdLayer(ModSoundIds.SOCIAL_TAVERN_MURMUR_SOFT, 1, PropagationTier.LOCAL, 1.3f, 0.92f, 1.02f, 0.65f, TimeWindow.ANY, WeatherRule.ANY, 2),
                         layer(ModSoundIds.CIVIC_WOOD_CREAK, 2, PropagationTier.INTIMATE, 0.7f, 0.85f, 0.98f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSoundIds.SOCIAL_TAVERN_MURMUR_LIVELY, 3, PropagationTier.LOCAL, 1.5f, 0.98f, 1.08f, 0.80f, TimeWindow.EVENING_AND_NIGHT, WeatherRule.ANY),
+                        crowdLayer(ModSoundIds.SOCIAL_TAVERN_MURMUR_LIVELY, 3, PropagationTier.LOCAL, 1.5f, 0.98f, 1.08f, 0.80f, TimeWindow.EVENING_AND_NIGHT, WeatherRule.ANY, 3),
                         layer(ModSoundIds.SOCIAL_LUTE_STRUM_DISTANT, 3, PropagationTier.LOCAL, 0.7f, 0.96f, 1.04f, 0.70f, TimeWindow.EVENING_AND_NIGHT, WeatherRule.ANY)
                 )
         ));
@@ -97,7 +97,7 @@ public final class DefaultBuildingProfiles {
                 List.of(
                         layer(ModSoundIds.CIVIC_PAGE_TURN, 1, PropagationTier.INTIMATE, 1.2f, 0.98f, 1.08f, 0.80f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
                         layer(ModSoundIds.CIVIC_QUILL_WRITE, 1, PropagationTier.INTIMATE, 1.1f, 1.02f, 1.14f, 0.75f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
-                        layer(ModSoundIds.CIVIC_SCHOOL_MURMUR, 1, PropagationTier.LOCAL, 1.3f, 1.08f, 1.20f, 0.65f, TimeWindow.DAY_ONLY, WeatherRule.ANY),
+                        crowdLayer(ModSoundIds.CIVIC_SCHOOL_MURMUR, 1, PropagationTier.LOCAL, 1.3f, 1.08f, 1.20f, 0.65f, TimeWindow.DAY_ONLY, WeatherRule.ANY, 2),
                         layer(ModSoundIds.CIVIC_WOOD_CREAK, 5, PropagationTier.INTIMATE, 0.8f, 0.92f, 1.02f, 0.65f, TimeWindow.DAY_ONLY, WeatherRule.ANY)
                 )
         ));
@@ -456,7 +456,7 @@ public final class DefaultBuildingProfiles {
                 List.of(
                         layer(ModSoundIds.SOCIAL_DISHES_CLATTER, 1, PropagationTier.INTIMATE, 1.4f, 0.96f, 1.08f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
                         layer(ModSoundIds.SOCIAL_HEARTH_CRACKLE, 1, PropagationTier.LOCAL, 1.1f, 0.94f, 1.04f, 0.80f, TimeWindow.ANY, WeatherRule.ANY),
-                        layer(ModSoundIds.SOCIAL_TAVERN_MURMUR_SOFT, 3, PropagationTier.LOCAL, 1.2f, 0.94f, 1.04f, 0.65f, TimeWindow.ANY, WeatherRule.ANY),
+                        crowdLayer(ModSoundIds.SOCIAL_TAVERN_MURMUR_SOFT, 3, PropagationTier.LOCAL, 1.2f, 0.94f, 1.04f, 0.65f, TimeWindow.ANY, WeatherRule.ANY, 2),
                         layer(ModSoundIds.SOCIAL_MUG_CLINK, 5, PropagationTier.LOCAL, 1.0f, 1.00f, 1.12f, 0.75f, TimeWindow.ANY, WeatherRule.ANY)
                 )
         ));
@@ -652,7 +652,22 @@ public final class DefaultBuildingProfiles {
             TimeWindow timeWindow,
             WeatherRule weatherRule
     ) {
-        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.ANY, false);
+        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.ANY, false, 1);
+    }
+
+    private static SoundLayer crowdLayer(
+            ResourceLocation soundId,
+            int minLevel,
+            PropagationTier tier,
+            float weight,
+            float pitchMin,
+            float pitchMax,
+            float volumeMultiplier,
+            TimeWindow timeWindow,
+            WeatherRule weatherRule,
+            int minActiveCitizens
+    ) {
+        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.ANY, false, minActiveCitizens);
     }
 
     private static SoundLayer stationaryLayer(
@@ -666,7 +681,7 @@ public final class DefaultBuildingProfiles {
             TimeWindow timeWindow,
             WeatherRule weatherRule
     ) {
-        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.STATIONARY_ONLY, false);
+        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, timeWindow, weatherRule, MovementRule.STATIONARY_ONLY, false, 1);
     }
 
     private static SoundLayer movingLayer(
@@ -678,7 +693,7 @@ public final class DefaultBuildingProfiles {
             float pitchMax,
             float volumeMultiplier
     ) {
-        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, TimeWindow.ANY, WeatherRule.ANY, MovementRule.MOVING_ONLY, false);
+        return createLayer(soundId, minLevel, tier, weight, pitchMin, pitchMax, volumeMultiplier, TimeWindow.ANY, WeatherRule.ANY, MovementRule.MOVING_ONLY, false, 1);
     }
 
     private static SoundLayer raidLayer(
@@ -686,7 +701,7 @@ public final class DefaultBuildingProfiles {
             float weight,
             float pitchMin
     ) {
-        return createLayer(soundId, 1, PropagationTier.CARRYING, weight, pitchMin, 1.08f, 0.90f, TimeWindow.ANY, WeatherRule.ANY, MovementRule.ANY, true);
+        return createLayer(soundId, 1, PropagationTier.CARRYING, weight, pitchMin, 1.08f, 0.90f, TimeWindow.ANY, WeatherRule.ANY, MovementRule.ANY, true, 1);
     }
 
     private static SoundLayer createLayer(
@@ -700,7 +715,8 @@ public final class DefaultBuildingProfiles {
             TimeWindow timeWindow,
             WeatherRule weatherRule,
             MovementRule movementRule,
-            boolean raidOnly
+            boolean raidOnly,
+            int minActiveCitizens
     ) {
         return new SoundLayer(
                 soundId,
@@ -714,7 +730,8 @@ public final class DefaultBuildingProfiles {
                 timeWindow,
                 weatherRule,
                 movementRule,
-                raidOnly
+                raidOnly,
+                minActiveCitizens
         );
     }
 }

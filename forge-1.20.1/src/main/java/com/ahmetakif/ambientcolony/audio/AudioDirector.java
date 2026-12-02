@@ -323,7 +323,7 @@ public class AudioDirector {
         boolean isRaiding = colony.isRaiding();
         boolean isLateNight = eventTracker.isLateNight(level);
         if (remainingBudget > 0 && !candidates.isEmpty()) {
-            scheduleAmbientCandidates(level, candidates, listenerPos, gameTime, remainingBudget, masterVolume, scaleWithLevel, isRaiding, isLateNight);
+            scheduleAmbientCandidates(level, candidates, listenerPos, gameTime, remainingBudget, masterVolume, scaleWithLevel, requireActiveCitizen, isRaiding, isLateNight);
         }
 
         if (buildingCooldowns.size() > MAX_TRACKED_COOLDOWNS) {
@@ -418,6 +418,7 @@ public class AudioDirector {
             int remainingBudget,
             float masterVolume,
             boolean scaleWithLevel,
+            boolean requireActiveCitizen,
             boolean isRaiding,
             boolean isLateNight
     ) {
@@ -433,7 +434,7 @@ public class AudioDirector {
                 continue;
             }
 
-            List<SoundLayer> eligibleLayers = filterEligibleLayers(level, candidate, isRaiding, isLateNight);
+            List<SoundLayer> eligibleLayers = filterEligibleLayers(level, candidate, requireActiveCitizen, isRaiding, isLateNight);
             if (eligibleLayers.isEmpty()) {
                 continue;
             }
@@ -493,6 +494,7 @@ public class AudioDirector {
     private List<SoundLayer> filterEligibleLayers(
             ClientLevel level,
             TrackedBuildingCandidate candidate,
+            boolean requireActiveCitizen,
             boolean isRaiding,
             boolean isLateNight
     ) {
@@ -514,6 +516,11 @@ public class AudioDirector {
 
         for (SoundLayer layer : allLayers) {
             if (levelVal < layer.minLevel() || levelVal > layer.maxLevel()) {
+                continue;
+            }
+            if (requireActiveCitizen
+                    && layer.minActiveCitizens() > 1
+                    && candidate.activeCitizenCount() < layer.minActiveCitizens()) {
                 continue;
             }
             if (AmbientColonyConfig.isSoundDisabled(layer.soundId())) {

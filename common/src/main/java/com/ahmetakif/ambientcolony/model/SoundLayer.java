@@ -16,7 +16,8 @@ public record SoundLayer(
         TimeWindow timeWindow,
         WeatherRule weatherRule,
         MovementRule movementRule,
-        boolean raidOnly
+        boolean raidOnly,
+        int minActiveCitizens
 ) {
     public SoundLayer(
             ResourceLocation soundId,
@@ -42,7 +43,8 @@ public record SoundLayer(
                 timeWindow,
                 weatherRule,
                 MovementRule.ANY,
-                false
+                false,
+                1
         );
     }
 
@@ -67,6 +69,9 @@ public record SoundLayer(
         }
         if (volumeMultiplier < 0.0f) {
             throw new IllegalArgumentException("volumeMultiplier must be non-negative, got " + volumeMultiplier);
+        }
+        if (minActiveCitizens < 1) {
+            throw new IllegalArgumentException("minActiveCitizens must be >= 1, got " + minActiveCitizens);
         }
     }
 }
