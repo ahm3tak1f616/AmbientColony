@@ -10,7 +10,7 @@ Positional client-side soundscapes for MineColonies settlements: workshops hamme
 
 > 🏘️ **Building a living colony?** Complete the trilogy with my companion mods:
 > - **Safepaths** — dynamic footstep trails, customizable road speed bonuses, and natural path decay with citizen permission support. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/safepaths) · [Modrinth](https://modrinth.com/mod/safepaths))
-> - **Craftsense** — automatic, progression-safe recipe teaching for MineColonies crafters that respects building levels, University research, and manual slots. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/craftsense) · [Modrinth](https://modrinth.com/mod/craftsense))
+> - **RecipeSense** — automatic, progression-safe recipe teaching for MineColonies crafters that respects building levels, University research, and manual slots. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/recipesense) · [Modrinth](https://modrinth.com/mod/recipesense))
 
 <table>
 <tr>
