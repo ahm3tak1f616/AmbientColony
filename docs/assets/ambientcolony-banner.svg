@@ -48,7 +48,7 @@
   <text x="60" y="251" fill="#eef2ff" font-size="76" font-weight="600" letter-spacing="-2">sound alive.</text>
   <text x="64" y="311" fill="#b7c6eb" font-size="22">Workshops craft. Taverns hum. Bells mark the day.</text>
   <rect x="64" y="356" width="48" height="4" rx="2" fill="#e5ba68"/>
-  <text x="64" y="409" fill="#8196cb" font-size="16" font-weight="600" letter-spacing="1.5">MINECRAFT · NEOFORGE · CLIENT-SIDE</text>
+  <text x="64" y="409" fill="#8196cb" font-size="16" font-weight="600" letter-spacing="1.5">MINECRAFT · FORGE + NEOFORGE</text>
 </g>
 
 <ellipse cx="1190" cy="424" rx="276" ry="21" fill="#050817" opacity=".44"/>
