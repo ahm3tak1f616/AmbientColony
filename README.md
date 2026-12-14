@@ -8,13 +8,32 @@ Positional client-side soundscapes for MineColonies settlements: workshops hamme
 
 [Install](#install) · [Settings](#settings) · [Commands](#commands) · [Compatibility](#compatibility)
 
-> 👣 **Building a living colony?** Pair AmbientColony with my companion mod, **Safepaths** — dynamic footstep trails, customizable road speed bonuses, and natural path decay with citizen permission support. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/safepaths) · [Modrinth](https://modrinth.com/mod/safepaths))
+> 🏘️ **Building a living colony?** Complete the trilogy with my companion mods:
+> - **Safepaths** — dynamic footstep trails, customizable road speed bonuses, and natural path decay with citizen permission support. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/safepaths) · [Modrinth](https://modrinth.com/mod/safepaths))
+> - **Craftsense** — automatic, progression-safe recipe teaching for MineColonies crafters that respects building levels, University research, and manual slots. ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/craftsense) · [Modrinth](https://modrinth.com/mod/craftsense))
 
-| 🔨 Citizen-gated workshop audio                                                                                                                                                                                                                                                                                                                       | 🌊 Continuous ambient loops &amp; town bustle                                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Covers <strong>52 functional MineColonies buildings</strong> across <strong>63 sound events</strong> and <strong>125 CC0 mono sounds</strong>. One-shot foley only plays when citizens are actually present and working — stationary worksite foley stops while builders or miners are walking in transit, and couriers emit crate foley on the move. | <strong>8 seamless 12s ambient loops</strong> layer warmth beneath one-shots — occupancy-scaled tavern and study murmurs, crackling hearths, roaring forges, simmering cauldrons, buzzing apiaries, arcane hums, late-night quiet hours, and progressive colony-wide town ambience with local density gating and indoor muffling.                                                      |
-| <strong>🔔 Belfry bells &amp; raid readiness</strong>                                                                                                                                                                                                                                                                                                 | <strong>🎧 Built for modded audio</strong>                                                                                                                                                                                                                                                                                                                                             |
-| Town Halls ring multi-toll morning (2 chimes) and evening (3 chimes) bells from an open-air belfry anchor above the roof, and guard buildings blow a raid horn when attacks begin. During raids, military buildings stay active with a <strong>0.65x tempo boost</strong> while civilian loops and workers shelter quietly.                           | Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>96</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, uses <code>"stream": false</code> for zero streaming-channel contention, and fades smoothly without pausing/unpausing snaps. |
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>🔨 Citizen-gated workshop audio</h3>
+Covers <strong>52 functional MineColonies buildings</strong> across <strong>63 sound events</strong> and <strong>125 CC0 mono sounds</strong>. One-shot foley only plays when citizens are actually present and working — stationary worksite foley stops while builders or miners are walking in transit, and couriers emit crate foley on the move.
+</td>
+<td width="50%" valign="top">
+<h3>🌊 Continuous ambient loops &amp; town bustle</h3>
+<strong>8 seamless 12s ambient loops</strong> layer warmth beneath one-shots — occupancy-scaled tavern and study murmurs, crackling hearths, roaring forges, simmering cauldrons, buzzing apiaries, arcane hums, late-night quiet hours, and progressive colony-wide town ambience with local density gating and indoor muffling.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>🔔 Belfry bells &amp; raid readiness</h3>
+Town Halls ring multi-toll morning (2 chimes) and evening (3 chimes) bells from an open-air belfry anchor above the roof, and guard buildings blow a raid horn when attacks begin. During raids, military buildings stay active with a <strong>0.65x tempo boost</strong> while civilian loops and workers shelter quietly.
+</td>
+<td valign="top">
+<h3>🎧 Built for modded audio</h3>
+Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>96</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, uses <code>"stream": false</code> for zero streaming-channel contention, and fades smoothly without pausing/unpausing snaps.
+</td>
+</tr>
+</table>
 
 ## Install
 
