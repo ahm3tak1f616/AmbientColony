@@ -54,4 +54,10 @@ jobs:
           game-versions: ${{ matrix.minecraft }}
           java: ${{ matrix.java }}
           dependencies: |
-            minecolonies(required){modrinth:sSr0QEGx}{curseforge:245506}
+            minecolonies(required){modrinth:sSr0QEGx}{curseforge:minecolonies}
+            ambientsounds(optional){modrinth:fM515JnW}{curseforge:ambientsounds}
+            catalogue(optional){curseforge:catalogue}#(ignore:modrinth)
+            configured(optional){curseforge:configured}#(ignore:modrinth)
+            matmos2(optional){modrinth:bTSEAgRY}{curseforge:matmos2}
+            sound-physics-perfected(optional){modrinth:KS6Hbu9Z}{curseforge:sound-physics-perfected}
+            sound-physics-remastered(optional){modrinth:qyVF9oeo}{curseforge:sound-physics-remastered}
