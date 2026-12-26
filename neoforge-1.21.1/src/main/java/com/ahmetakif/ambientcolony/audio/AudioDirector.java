@@ -82,9 +82,39 @@ public class AudioDirector {
             @Nullable String activeColonyName,
             int candidateCount,
             int activeVoiceCount,
-            List<PlayedSoundRecord> recentSounds
+            List<PlayedSoundRecord> recentSounds,
+            boolean raiding,
+            boolean lateNight
     ) {
-        public static final DebugSnapshot EMPTY = new DebugSnapshot(0L, null, 0, 0, List.of());
+        public static final DebugSnapshot EMPTY = new DebugSnapshot(0L, null, 0, 0, List.of(), false, false);
+    }
+
+    public record BuildingInspectionReport(
+            String colonyName,
+            String buildingId,
+            int buildingLevel,
+            double distanceBlocks,
+            boolean insideBuilding,
+            @Nullable String category,
+            @Nullable String anchorMode,
+            boolean buildingMuted,
+            int assignedCount,
+            int totalInside,
+            int awakeInside,
+            int workingInside,
+            int activeAssignedInside,
+            boolean anchorCitizenMoving,
+            long cooldownRemainingTicks,
+            boolean currentlyPlaying,
+            String timeWindow,
+            String weather,
+            boolean raiding,
+            boolean lateNight,
+            AmbientBedController.BedInspectionInfo bedInfo,
+            int eligibleLayerCount,
+            int totalLayerCount,
+            Map<String, Integer> skipReasons
+    ) {
     }
 
     private record ScoredCandidate(
@@ -118,6 +148,7 @@ public class AudioDirector {
     private final RandomSource random = RandomSource.create();
 
     private int ticksUntilNextScan = 0;
+    private boolean wasDisabled = false;
     @Nullable
     private ResourceKey<Level> lastDimension;
     private volatile DebugSnapshot debugSnapshot = DebugSnapshot.EMPTY;
@@ -237,16 +268,22 @@ public class AudioDirector {
         }
 
         if (!AmbientColonyConfig.GENERAL.enabled.get()) {
-            stopAllSounds();
-            debugSnapshot = new DebugSnapshot(
-                    level.getGameTime(),
-                    null,
-                    0,
-                    0,
-                    List.copyOf(recentSoundRecords)
-            );
+            if (!wasDisabled) {
+                stopAllSounds();
+                debugSnapshot = new DebugSnapshot(
+                        level.getGameTime(),
+                        null,
+                        0,
+                        0,
+                        List.copyOf(recentSoundRecords),
+                        false,
+                        false
+                );
+                wasDisabled = true;
+            }
             return;
         }
+        wasDisabled = false;
 
         tickPendingEventTolls(player.getEyePosition());
 
@@ -290,7 +327,9 @@ public class AudioDirector {
                     null,
                     0,
                     playbackBridge.getActiveSoundCount(),
-                    List.copyOf(recentSoundRecords)
+                    List.copyOf(recentSoundRecords),
+                    false,
+                    false
             );
             return;
         }
@@ -331,7 +370,9 @@ public class AudioDirector {
                 colony.getName(),
                 candidates.size(),
                 playbackBridge.getActiveSoundCount(),
-                List.copyOf(recentSoundRecords)
+                List.copyOf(recentSoundRecords),
+                isRaiding,
+                isLateNight
         );
     }
 
@@ -362,7 +403,9 @@ public class AudioDirector {
             toll.remainingTicks--;
             if (toll.remainingTicks <= 0) {
                 it.remove();
-                dispatchColonyEvent(toll.trigger, toll.basePitch, listenerPos, masterVolume);
+                if (!ColonyEventTracker.isOutsideColonyWideRange(toll.trigger.anchorPos(), listenerPos)) {
+                    dispatchColonyEvent(toll.trigger, toll.basePitch, listenerPos, masterVolume);
+                }
             }
         }
     }
@@ -724,11 +767,132 @@ public class AudioDirector {
         buildingCooldowns.entrySet().removeIf(entry -> entry.getValue() <= gameTime);
     }
 
+    @Nullable
+    public BuildingInspectionReport inspectNearestBuilding(ClientLevel level, Player player) {
+        int maxScanRadius = AmbientColonyConfig.GENERAL.maxScanRadius.get();
+        ColonyAcousticTracker.BuildingInspectionContext ctx = acousticTracker.inspectBuilding(
+                level,
+                player,
+                profileRegistry,
+                maxScanRadius
+        );
+        if (ctx == null) {
+            return null;
+        }
+
+        IColonyView colony = ctx.colony();
+        BuildingAcousticProfile profile = ctx.profile();
+        String buildingId = profile != null
+                ? profile.buildingRegistryId()
+                : BuildingProfileRegistry.extractRegistryKey(ctx.building());
+        if (buildingId == null || buildingId.isBlank()) {
+            buildingId = "unknown";
+        }
+
+        boolean buildingMuted = AmbientColonyConfig.isBuildingDisabled(buildingId);
+        long gameTime = level.getGameTime();
+        long nextEligibleTick = buildingCooldowns.getOrDefault(ctx.building().getID(), 0L);
+        long cooldownRemaining = Math.max(0L, nextEligibleTick - gameTime);
+        boolean currentlyPlaying = playbackBridge.isBuildingPlaying(ctx.building().getID());
+        boolean isRaiding = colony.isRaiding();
+        boolean isLateNight = eventTracker.isLateNight(level);
+        boolean requireActiveCitizen = AmbientColonyConfig.REALISM.requireActiveCitizen.get();
+
+        AmbientBedController.BedInspectionInfo bedInfo = bedController.inspectBuildingBed(
+                level,
+                player,
+                colony,
+                ctx,
+                eventTracker
+        );
+
+        int eligibleCount = 0;
+        int totalLayers = 0;
+        Map<String, Integer> skipReasons = new java.util.LinkedHashMap<>();
+
+        if (profile != null) {
+            totalLayers = profile.layers().size();
+            boolean isMilitary = profile.category() == SoundCategoryType.MILITARY;
+            boolean suppressLateNightSocial = isLateNight
+                    && (ModBuildings.TAVERN_ID.equals(buildingId) || ModBuildings.COOK_ID.equals(buildingId));
+            boolean suppressLateNightPrep = isLateNight
+                    && (ModBuildings.BAKERY_ID.equals(buildingId) || ModBuildings.KITCHEN_ID.equals(buildingId));
+            int buildingLevel = ctx.building().getBuildingLevel();
+            int occupancyForLayers = profile.anchorMode() == com.ahmetakif.ambientcolony.model.SoundAnchorMode.BUILDING_CENTER
+                    ? (requireActiveCitizen && profile.requireWorkingStatus() ? ctx.workingInside() : ctx.totalInside())
+                    : ctx.activeAssignedInside();
+
+            for (SoundLayer layer : profile.layers()) {
+                String reason = null;
+                if (buildingLevel < layer.minLevel() || buildingLevel > layer.maxLevel()) {
+                    reason = "level";
+                } else if (requireActiveCitizen && layer.minActiveCitizens() > 1 && occupancyForLayers < layer.minActiveCitizens()) {
+                    reason = "citizens";
+                } else if (AmbientColonyConfig.isSoundDisabled(layer.soundId())) {
+                    reason = "disabled";
+                } else if (suppressLateNightSocial && LATE_NIGHT_QUIET_SOCIAL_SOUNDS.contains(layer.soundId())) {
+                    reason = "quiet_hours";
+                } else if (suppressLateNightPrep && LATE_NIGHT_QUIET_PREP_SOUNDS.contains(layer.soundId())) {
+                    reason = "quiet_hours";
+                } else if (bedController.isOneShotSuppressedByActiveBed(ctx.building().getID(), layer.soundId())) {
+                    reason = "bed_dedup";
+                } else if (layer.raidOnly() && !isRaiding) {
+                    reason = "raid_only";
+                } else if (!(isRaiding && isMilitary && layer.timeWindow() == TimeWindow.DAY_ONLY)
+                        && !eventTracker.matchesTimeWindow(level, layer.timeWindow())) {
+                    reason = "time";
+                } else if (!eventTracker.matchesWeatherRule(level, layer.weatherRule())) {
+                    reason = "weather";
+                } else if (layer.movementRule() == MovementRule.STATIONARY_ONLY && ctx.anchorCitizenMoving()) {
+                    reason = "movement";
+                } else if (layer.movementRule() == MovementRule.MOVING_ONLY && !ctx.anchorCitizenMoving()) {
+                    reason = "movement";
+                } else if (ctx.distanceBlocks() > layer.propagationTier().getAttenuationDistance()) {
+                    reason = "distance";
+                }
+
+                if (reason == null) {
+                    eligibleCount++;
+                } else {
+                    skipReasons.merge(reason, 1, Integer::sum);
+                }
+            }
+        }
+
+        return new BuildingInspectionReport(
+                colony.getName(),
+                buildingId,
+                ctx.building().getBuildingLevel(),
+                ctx.distanceBlocks(),
+                ctx.insideBuilding(),
+                profile != null ? profile.category().name() : null,
+                profile != null ? profile.anchorMode().name() : null,
+                buildingMuted,
+                ctx.assignedCount(),
+                ctx.totalInside(),
+                ctx.awakeInside(),
+                ctx.workingInside(),
+                ctx.activeAssignedInside(),
+                ctx.anchorCitizenMoving(),
+                cooldownRemaining,
+                currentlyPlaying,
+                eventTracker.describeTimeWindow(level),
+                eventTracker.describeWeather(level),
+                isRaiding,
+                isLateNight,
+                bedInfo,
+                eligibleCount,
+                totalLayers,
+                skipReasons
+        );
+    }
+
     private void resetForWorldChange() {
         stopAllSounds();
         buildingCooldowns.clear();
         eventTracker.reset();
         ticksUntilNextScan = 0;
+        wasDisabled = false;
         debugSnapshot = DebugSnapshot.EMPTY;
     }
 

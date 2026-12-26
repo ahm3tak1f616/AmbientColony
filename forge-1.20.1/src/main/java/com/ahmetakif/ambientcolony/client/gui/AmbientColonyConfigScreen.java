@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
@@ -36,6 +37,10 @@ public class AmbientColonyConfigScreen extends Screen {
 
     private AmbientColonyConfig.SoundChannel soundChannel;
     private int category;
+    private int scrollOffset;
+    private int visibleRows;
+    private int totalRows;
+    private int maxScroll;
     private int left;
     private int top;
     private int bottom;
@@ -111,14 +116,30 @@ public class AmbientColonyConfigScreen extends Screen {
 
         left = Math.max(12, (width - 384) / 2);
         contentWidth = width - left * 2;
-        int panelHeight = switch (category) {
+        int preferredHeight = switch (category) {
             case 0 -> 268;
             case 2 -> 214;
             case 3 -> 140;
             default -> MAX_PANEL_HEIGHT;
         };
-        top = Math.max(8, (height - MAX_PANEL_HEIGHT) / 2);
+        int panelHeight = Math.min(preferredHeight, Math.max(136, height - 16));
+        top = Math.max(8, (height - panelHeight) / 2);
         bottom = top + panelHeight;
+
+        String[] keys = currentRowKeys();
+        totalRows = keys.length;
+        int footerTop = category == 2 ? bottom - 56 : bottom - 32;
+        int availableHeight = Math.max(ROW_STRIDE, footerTop - (top + 58));
+        int naturalHeight = totalRows * ROW_STRIDE + (category == 1 ? AMBIENCE_GROUP_GAP : 0);
+        if (naturalHeight <= availableHeight) {
+            visibleRows = totalRows;
+            maxScroll = 0;
+            scrollOffset = 0;
+        } else {
+            visibleRows = Math.max(1, availableHeight / ROW_STRIDE);
+            maxScroll = Math.max(0, totalRows - visibleRows);
+            scrollOffset = Mth.clamp(scrollOffset, 0, maxScroll);
+        }
 
         int tabWidth = (contentWidth - (CATEGORIES.length - 1) * 6) / CATEGORIES.length;
         for (int index = 0; index < CATEGORIES.length; index++) {
@@ -127,79 +148,61 @@ public class AmbientColonyConfigScreen extends Screen {
                     Component.translatable("ambientcolony.gui.settings." + CATEGORIES[index]),
                     button -> {
                         category = selected;
+                        scrollOffset = 0;
                         rebuild();
                     }
             ).bounds(left + index * (tabWidth + 6), top + 28, tabWidth, 20).build());
             tab.active = index != category;
         }
 
-        switch (category) {
-            case 0 -> {
-                toggle("enabled", 0);
-                number("masterVolume", 1);
-                number("cooldownMultiplier", 2);
-                channelCycle();
-                number("maxConcurrentSounds", 4);
-                number("maxConcurrentBeds", 5);
-                number("scanIntervalTicks", 6);
-                number("maxScanRadius", 7);
+        int endRow = Math.min(totalRows, scrollOffset + visibleRows);
+        for (int rowIndex = scrollOffset; rowIndex < endRow; rowIndex++) {
+            String key = keys[rowIndex];
+            int slot = rowIndex - scrollOffset;
+            if (key.equals("soundChannel")) {
+                channelCycle(slot);
+            } else if (toggles.containsKey(key)) {
+                toggle(key, slot);
+            } else {
+                number(key, slot);
             }
-            case 1 -> {
-                number("craft", 0);
-                number("military", 1);
-                number("social", 2);
-                number("agriculture", 3);
-                number("gathering", 4);
-                number("civic", 5);
-                number("event", 6);
-                number("ambientBedVolume", 7);
-                number("townAmbienceVolume", 8);
-            }
-            case 2 -> {
-                toggle("requireActiveCitizen", 0);
-                toggle("scaleWithBuildingLevel", 1);
-                toggle("enableColonyBells", 2);
-                toggle("enableRaidHorn", 3);
+        }
 
-                int half = (contentWidth - 6) / 2;
-                addRenderableWidget(Button.builder(
-                        Component.translatable("ambientcolony.gui.filters.buildings_button", disabledBuildings.size()),
-                        button -> {
-                            captureInputs();
-                            openScreen(new MutedFiltersScreen(
-                                    this,
-                                    MutedFiltersScreen.Mode.BUILDINGS,
-                                    disabledBuildings,
-                                    profileRegistry,
-                                    updated -> {
-                                        disabledBuildings.clear();
-                                        disabledBuildings.addAll(updated);
-                                    }
-                            ));
-                        }
-                ).bounds(left, bottom - 52, half, 20).tooltip(Tooltip.create(tooltip("disabledBuildings"))).build());
+        if (category == 2) {
+            int half = (contentWidth - 6) / 2;
+            addRenderableWidget(Button.builder(
+                    Component.translatable("ambientcolony.gui.filters.buildings_button", disabledBuildings.size()),
+                    button -> {
+                        captureInputs();
+                        openScreen(new MutedFiltersScreen(
+                                this,
+                                MutedFiltersScreen.Mode.BUILDINGS,
+                                disabledBuildings,
+                                profileRegistry,
+                                updated -> {
+                                    disabledBuildings.clear();
+                                    disabledBuildings.addAll(updated);
+                                }
+                        ));
+                    }
+            ).bounds(left, bottom - 52, half, 20).tooltip(Tooltip.create(tooltip("disabledBuildings"))).build());
 
-                addRenderableWidget(Button.builder(
-                        Component.translatable("ambientcolony.gui.filters.sounds_button", disabledSounds.size()),
-                        button -> {
-                            captureInputs();
-                            openScreen(new MutedFiltersScreen(
-                                    this,
-                                    MutedFiltersScreen.Mode.SOUNDS,
-                                    disabledSounds,
-                                    profileRegistry,
-                                    updated -> {
-                                        disabledSounds.clear();
-                                        disabledSounds.addAll(updated);
-                                    }
-                            ));
-                        }
-                ).bounds(left + half + 6, bottom - 52, half, 20).tooltip(Tooltip.create(tooltip("disabledSounds"))).build());
-            }
-            case 3 -> {
-                toggle("showDebugHud", 0);
-                toggle("debugLogging", 1);
-            }
+            addRenderableWidget(Button.builder(
+                    Component.translatable("ambientcolony.gui.filters.sounds_button", disabledSounds.size()),
+                    button -> {
+                        captureInputs();
+                        openScreen(new MutedFiltersScreen(
+                                this,
+                                MutedFiltersScreen.Mode.SOUNDS,
+                                disabledSounds,
+                                profileRegistry,
+                                updated -> {
+                                    disabledSounds.clear();
+                                    disabledSounds.addAll(updated);
+                                }
+                        ));
+                    }
+            ).bounds(left + half + 6, bottom - 52, half, 20).tooltip(Tooltip.create(tooltip("disabledSounds"))).build());
         }
 
         int third = (contentWidth - 12) / 3;
@@ -258,9 +261,9 @@ public class AmbientColonyConfigScreen extends Screen {
         boxes.clear();
     }
 
-    private int rowY(int row) {
-        int extraGap = (category == 1 && row >= 7) ? AMBIENCE_GROUP_GAP : 0;
-        return top + 58 + row * ROW_STRIDE + extraGap;
+    private int rowY(int slot) {
+        int extraGap = (maxScroll == 0 && category == 1 && slot >= 7) ? AMBIENCE_GROUP_GAP : 0;
+        return top + 58 + slot * ROW_STRIDE + extraGap;
     }
 
     private void number(String key, int row) {
@@ -288,13 +291,26 @@ public class AmbientColonyConfigScreen extends Screen {
                 .tooltip(Tooltip.create(tooltip(key))).build());
     }
 
-    private void channelCycle() {
+    private void channelCycle(int slot) {
         addRenderableWidget(Button.builder(Component.literal(soundChannel.name()), button -> {
             AmbientColonyConfig.SoundChannel[] values = AmbientColonyConfig.SoundChannel.values();
             soundChannel = values[(soundChannel.ordinal() + 1) % values.length];
             button.setMessage(Component.literal(soundChannel.name()));
-        }).bounds(left + contentWidth - 98, rowY(3), 64, 20)
+        }).bounds(left + contentWidth - 98, rowY(slot), 64, 20)
                 .tooltip(Tooltip.create(tooltip("soundChannel"))).build());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (maxScroll > 0 && delta != 0) {
+            int next = Mth.clamp(scrollOffset + (delta > 0 ? -1 : 1), 0, maxScroll);
+            if (next != scrollOffset) {
+                scrollOffset = next;
+                rebuild();
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     private double value(String key) {
@@ -411,16 +427,27 @@ public class AmbientColonyConfigScreen extends Screen {
         ColonyWidgets.panel(graphics, left - 10, top, contentWidth + 20, bottom - top);
         graphics.drawString(font, title, width / 2 - font.width(title) / 2, top + 10, 0x303030, false);
         String[] keys = currentRowKeys();
-        for (int row = 0; row < keys.length; row++) {
-            int y = rowY(row);
-            if (category == 1 && row == 7) {
+        int endRow = Math.min(keys.length, scrollOffset + visibleRows);
+        for (int rowIndex = scrollOffset; rowIndex < endRow; rowIndex++) {
+            int slot = rowIndex - scrollOffset;
+            int y = rowY(slot);
+            if (category == 1 && rowIndex == 7 && slot > 0) {
                 graphics.fill(left - 3, y - 4, left + contentWidth + 3, y - 3, 0xFF707070);
             }
-            graphics.fill(left - 3, y - 1, left + contentWidth + 3, y + 21, row % 2 == 0 ? 0xFFB5B5B5 : 0xFFBCBCBC);
-            if (!boxes.containsKey(keys[row])) {
-                String name = font.plainSubstrByWidth(label(keys[row]).getString(), contentWidth - 110);
+            graphics.fill(left - 3, y - 1, left + contentWidth + 3, y + 21, rowIndex % 2 == 0 ? 0xFFB5B5B5 : 0xFFBCBCBC);
+            if (!boxes.containsKey(keys[rowIndex])) {
+                String name = font.plainSubstrByWidth(label(keys[rowIndex]).getString(), contentWidth - 110);
                 graphics.drawString(font, name, left + 3, y + 6, 0x303030, false);
             }
+        }
+        if (maxScroll > 0) {
+            int trackX = left + contentWidth + 4;
+            int trackTop = top + 58;
+            int trackHeight = visibleRows * ROW_STRIDE;
+            graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0xFF909090);
+            int thumbHeight = Math.max(12, trackHeight * visibleRows / Math.max(1, totalRows));
+            int thumbY = trackTop + (trackHeight - thumbHeight) * scrollOffset / maxScroll;
+            graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, 0xFF404040);
         }
     }
 

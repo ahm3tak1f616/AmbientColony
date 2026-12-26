@@ -55,6 +55,7 @@ public class ColonyAcousticTracker {
             ModBuildings.LIBRARY_ID,
             ModBuildings.BLACKSMITH_ID,
             ModBuildings.SMELTERY_ID,
+            ModBuildings.STONE_SMELTERY_ID,
             ModBuildings.GLASSBLOWER_ID,
             ModBuildings.BAKERY_ID,
             ModBuildings.KITCHEN_ID,
@@ -109,6 +110,134 @@ public class ColonyAcousticTracker {
     }
 
     private record ResolvedCitizen(ICitizenDataView citizen, @Nullable AbstractEntityCitizen liveEntity, Vec3 pos) {
+    }
+
+    public record BuildingInspectionContext(
+            IColonyView colony,
+            IBuildingView building,
+            @Nullable BuildingAcousticProfile profile,
+            AABB buildingAabb,
+            double distanceBlocks,
+            int assignedCount,
+            int totalInside,
+            int awakeInside,
+            int workingInside,
+            int activeAssignedInside,
+            boolean anchorCitizenMoving,
+            boolean insideBuilding
+    ) {
+    }
+
+    @Nullable
+    public BuildingInspectionContext inspectBuilding(
+            @Nullable ClientLevel level,
+            @Nullable Player player,
+            BuildingProfileRegistry registry,
+            int maxScanRadius
+    ) {
+        if (level == null || player == null) {
+            return null;
+        }
+
+        BlockPos playerBlockPos = player.blockPosition();
+        IColonyView colony = IColonyManager.getInstance().getClosestColonyView(level, playerBlockPos);
+        if (colony == null || !isWithinColonyBounds(level, colony, playerBlockPos, maxScanRadius)) {
+            return null;
+        }
+
+        Vec3 playerPos = player.position();
+        Vec3 listenerPos = player.getEyePosition();
+        double maxSearchDistSq = Math.pow(Math.max(maxScanRadius, 64), 2);
+
+        IBuildingView insideMatch = null;
+        AABB insideAabb = null;
+        double insideDistSq = Double.MAX_VALUE;
+
+        IBuildingView nearestMatch = null;
+        AABB nearestAabb = null;
+        double nearestDistSq = Double.MAX_VALUE;
+
+        for (IBuildingView building : colony.getClientBuildingManager().getBuildings().values()) {
+            if (building == null || building.isDeconstructed() || building.getBuildingLevel() < 1) {
+                continue;
+            }
+            AABB aabb = resolveBuildingAabb(level, building);
+            double distSq = aabb.getCenter().distanceToSqr(listenerPos);
+            if (aabb.contains(playerPos) || aabb.contains(listenerPos)) {
+                if (distSq < insideDistSq) {
+                    insideDistSq = distSq;
+                    insideMatch = building;
+                    insideAabb = aabb;
+                }
+            } else if (distSq <= maxSearchDistSq && distSq < nearestDistSq) {
+                nearestDistSq = distSq;
+                nearestMatch = building;
+                nearestAabb = aabb;
+            }
+        }
+
+        boolean insideBuilding = insideMatch != null;
+        IBuildingView chosen = insideBuilding ? insideMatch : nearestMatch;
+        AABB chosenAabb = insideBuilding ? insideAabb : nearestAabb;
+        if (chosen == null || chosenAabb == null) {
+            return null;
+        }
+
+        BuildingAcousticProfile profile = registry.getProfile(chosen).orElse(null);
+        boolean isMilitary = profile != null && profile.category() == SoundCategoryType.MILITARY;
+        InsideCounts counts = collectInsideCounts(level, colony, chosen, chosenAabb, isMilitary, true);
+        int activeAssignedInside = countActiveAssignedInside(level, colony, chosen, chosenAabb, isMilitary);
+        int assignedCount = chosen.getAllAssignedCitizens().size();
+        boolean anchorCitizenMoving = false;
+        double distanceBlocks = Math.sqrt(chosenAabb.getCenter().distanceToSqr(listenerPos));
+
+        if (profile != null && (profile.anchorMode() == SoundAnchorMode.WORKSITE_CITIZEN
+                || profile.anchorMode() == SoundAnchorMode.ACTIVE_CITIZEN)) {
+            double closestCitizenDistSq = Double.MAX_VALUE;
+            Vec3 bestAnchor = null;
+            for (int citizenId : chosen.getAllAssignedCitizens()) {
+                ICitizenDataView citizen = colony.getCitizen(citizenId);
+                if (citizen == null) {
+                    continue;
+                }
+                AbstractEntityCitizen liveEntity = resolveCitizenEntity(level, citizen);
+                if (liveEntity != null && !liveEntity.isAlive()) {
+                    continue;
+                }
+                Vec3 citizenPos = resolveCitizenPos(citizen, liveEntity);
+                if (profile.anchorMode() == SoundAnchorMode.ACTIVE_CITIZEN && !chosenAabb.contains(citizenPos)) {
+                    continue;
+                }
+                double cDistSq = citizenPos.distanceToSqr(listenerPos);
+                if (cDistSq < closestCitizenDistSq) {
+                    closestCitizenDistSq = cDistSq;
+                    bestAnchor = citizenPos;
+                    anchorCitizenMoving = isCitizenMoving(liveEntity);
+                }
+            }
+            if (bestAnchor != null) {
+                distanceBlocks = Math.sqrt(closestCitizenDistSq);
+            }
+        }
+
+        return new BuildingInspectionContext(
+                colony,
+                chosen,
+                profile,
+                chosenAabb,
+                distanceBlocks,
+                assignedCount,
+                counts.totalInside(),
+                counts.awakeInside(),
+                counts.workingInside(),
+                activeAssignedInside,
+                anchorCitizenMoving,
+                insideBuilding
+        );
+    }
+
+    public static boolean isBedSupportedBuilding(String registryId) {
+        return BED_SUPPORTED_BUILDINGS.contains(registryId);
     }
 
     public record ScanResult(

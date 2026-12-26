@@ -47,6 +47,7 @@ public class MutedFiltersScreen extends Screen {
     private final List<Candidate> allCandidates = new ArrayList<>();
     private final Map<String, String> detailLookup = new HashMap<>();
     private final List<Candidate> filteredCandidates = new ArrayList<>();
+    private final List<Button> candidateButtons = new ArrayList<>();
 
     private View view = View.LIST;
     private int left;
@@ -124,6 +125,7 @@ public class MutedFiltersScreen extends Screen {
         top = (height - panelHeight) / 2;
         bottom = top + panelHeight;
         contentWidth = width - left * 2;
+        candidateButtons.clear();
         if (view == View.LIST) {
             initList();
         } else {
@@ -215,8 +217,7 @@ public class MutedFiltersScreen extends Screen {
             String normalized = normalizeEntry(searchBox.getValue());
             if (!normalized.isEmpty() && !entries.contains(normalized)) {
                 entries.add(normalized);
-                filterCandidates();
-                rebuildView();
+                refreshBrowseRows();
             }
         }).bounds(left + contentWidth - customWidth, top + 30, customWidth, 20)
                 .tooltip(Tooltip.create(text("filters.add_custom_tooltip"))).build());
@@ -224,24 +225,33 @@ public class MutedFiltersScreen extends Screen {
         searchBox.setResponder(value -> {
             searchText = value;
             page = 0;
-            filterCandidates();
-            rebuildView();
+            refreshBrowseRows();
         });
 
-        filterCandidates();
         pageSize = Math.max(1, (panelHeight - 134) / 24);
-        int maxPage = Math.max(0, (filteredCandidates.size() - 1) / pageSize);
-        if (page > maxPage) {
-            page = maxPage;
-        }
-
-        for (int row = 0; row < pageSize && page * pageSize + row < filteredCandidates.size(); row++) {
-            addCandidateRow(filteredCandidates.get(page * pageSize + row), row);
-        }
-
         initPager(bottom - 52);
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> show(View.LIST))
                 .bounds(left, bottom - 26, contentWidth, 20).build());
+        refreshBrowseRows();
+        setFocused(searchBox);
+        searchBox.setFocused(true);
+    }
+
+    private void refreshBrowseRows() {
+        for (Button button : candidateButtons) {
+            removeWidget(button);
+        }
+        candidateButtons.clear();
+
+        filterCandidates();
+        int maxPage = Math.max(0, (filteredCandidates.size() - 1) / pageSize);
+        page = Mth.clamp(page, 0, maxPage);
+
+        for (int row = 0; row < pageSize && page * pageSize + row < filteredCandidates.size(); row++) {
+            candidateButtons.add(addCandidateRow(filteredCandidates.get(page * pageSize + row), row));
+        }
+
+        updatePager();
         updateAddCustomButton();
     }
 
@@ -282,7 +292,7 @@ public class MutedFiltersScreen extends Screen {
         }
     }
 
-    private void addCandidateRow(Candidate candidate, int row) {
+    private Button addCandidateRow(Candidate candidate, int row) {
         var rowButton = new ColonyWidgets.CandidateToggleButton(
                 left,
                 top + 56 + row * 24,
@@ -300,7 +310,7 @@ public class MutedFiltersScreen extends Screen {
                     updateAddCustomButton();
                 }
         );
-        addRenderableWidget(rowButton);
+        return addRenderableWidget(rowButton);
     }
 
     private void changePage(int delta) {
@@ -313,8 +323,10 @@ public class MutedFiltersScreen extends Screen {
         page = next;
         if (view == View.LIST) {
             listPage = page;
+            rebuildView();
+        } else {
+            refreshBrowseRows();
         }
-        rebuildView();
     }
 
     @Override

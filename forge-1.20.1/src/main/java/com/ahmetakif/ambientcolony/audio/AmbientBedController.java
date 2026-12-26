@@ -94,6 +94,15 @@ public class AmbientBedController {
         }
     }
 
+    public record BedInspectionInfo(
+            boolean active,
+            @Nullable String soundPath,
+            float currentVolume,
+            float targetVolume,
+            @Nullable String inactiveReason
+    ) {
+    }
+
     private static final class ActiveBuildingBed {
         final BlockPos buildingId;
         String profileId;
@@ -101,6 +110,7 @@ public class AmbientBedController {
         AmbientBedType bedType;
         ColonyLoopingBedSoundInstance instance;
         Vec3 anchorPos;
+        int buildingLevel;
         float preConfigVolume;
         double priorityScore;
         long ineligibleSinceGameTime = -1L;
@@ -112,6 +122,7 @@ public class AmbientBedController {
                 AmbientBedType bedType,
                 ColonyLoopingBedSoundInstance instance,
                 Vec3 anchorPos,
+                int buildingLevel,
                 float preConfigVolume,
                 double priorityScore
         ) {
@@ -121,6 +132,7 @@ public class AmbientBedController {
             this.bedType = bedType;
             this.instance = instance;
             this.anchorPos = anchorPos;
+            this.buildingLevel = buildingLevel;
             this.preConfigVolume = preConfigVolume;
             this.priorityScore = priorityScore;
         }
@@ -143,6 +155,7 @@ public class AmbientBedController {
             SoundCategoryType category,
             AmbientBedType bedType,
             Vec3 anchorPos,
+            int buildingLevel,
             float preConfigVolume,
             float targetVolume,
             double priorityScore,
@@ -265,6 +278,103 @@ public class AmbientBedController {
                 activeBuildingBeds.remove(excess.buildingId);
             }
         }
+    }
+
+    public BedInspectionInfo inspectBuildingBed(
+            ClientLevel level,
+            Player player,
+            IColonyView colony,
+            com.ahmetakif.ambientcolony.tracker.ColonyAcousticTracker.BuildingInspectionContext ctx,
+            ColonyEventTracker eventTracker
+    ) {
+        pruneGhostSlots();
+
+        ActiveBuildingBed active = activeBuildingBeds.get(ctx.building().getID());
+        if (active != null && !active.instance.isStopped() && !active.instance.isDraining()) {
+            return new BedInspectionInfo(
+                    true,
+                    active.bedType.soundId().getPath(),
+                    active.instance.getCurrentVolume(),
+                    active.instance.getTargetVolume(),
+                    null
+            );
+        }
+
+        if (ctx.profile() == null) {
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, "no_profile");
+        }
+        String id = ctx.profile().buildingRegistryId();
+        if (!com.ahmetakif.ambientcolony.tracker.ColonyAcousticTracker.isBedSupportedBuilding(id)) {
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, "not_supported");
+        }
+        if (AmbientColonyConfig.isBuildingDisabled(id)) {
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, "disabled");
+        }
+        if (AmbientColonyConfig.GENERAL.ambientBedVolume.get() <= 0.0
+                || AmbientColonyConfig.GENERAL.masterVolume.get() <= 0.0
+                || AmbientColonyConfig.GENERAL.maxConcurrentBeds.get() <= 0) {
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, "volume_zero");
+        }
+        if (colony.isRaiding() && CIVILIAN_RAID_MUTED_BUILDINGS.contains(id)) {
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, "raid_muted");
+        }
+
+        boolean requireActiveCitizen = AmbientColonyConfig.REALISM.requireActiveCitizen.get();
+        boolean isDaytime = eventTracker.matchesTimeWindow(level, TimeWindow.DAY_ONLY);
+        boolean isEvening = eventTracker.isEvening(level);
+        boolean isLateNight = eventTracker.isLateNight(level);
+        boolean isEveningOrNight = eventTracker.matchesTimeWindow(level, TimeWindow.EVENING_AND_NIGHT);
+        boolean isRaining = level.isRaining() || level.isThundering();
+        boolean hasActiveWorkerInside = !requireActiveCitizen || ctx.activeAssignedInside() > 0;
+        boolean hasAssignedOrInside = !requireActiveCitizen || ctx.assignedCount() > 0 || ctx.totalInside() > 0;
+        int crowdOcc = requireActiveCitizen ? ctx.awakeInside() : Math.max(ctx.awakeInside(), 2);
+
+        AmbientBedType expected = switch (id) {
+            case ModBuildings.TAVERN_ID -> {
+                if (isLateNight) {
+                    yield hasAssignedOrInside ? AmbientBedType.HEARTH_LOOP : null;
+                }
+                if (crowdOcc >= 2) {
+                    yield AmbientBedType.TAVERN_CHATTER;
+                }
+                yield (ctx.awakeInside() == 1 || ((isEveningOrNight || isRaining) && hasAssignedOrInside))
+                        ? AmbientBedType.HEARTH_LOOP : null;
+            }
+            case ModBuildings.COOK_ID -> (!isLateNight && crowdOcc >= 2) ? AmbientBedType.TAVERN_CHATTER : null;
+            case ModBuildings.SCHOOL_ID, ModBuildings.UNIVERSITY_ID, ModBuildings.LIBRARY_ID ->
+                    (isDaytime && crowdOcc >= 2) ? AmbientBedType.STUDY_MURMUR : null;
+            case ModBuildings.BLACKSMITH_ID, ModBuildings.SMELTERY_ID, ModBuildings.STONE_SMELTERY_ID, ModBuildings.GLASSBLOWER_ID ->
+                    hasActiveWorkerInside ? AmbientBedType.FORGE_ROAR : null;
+            case ModBuildings.BAKERY_ID, ModBuildings.KITCHEN_ID ->
+                    (hasActiveWorkerInside || ((isEvening || isRaining) && ctx.assignedCount() > 0)) ? AmbientBedType.HEARTH_LOOP : null;
+            case ModBuildings.ALCHEMIST_ID, ModBuildings.DYER_ID -> hasActiveWorkerInside ? AmbientBedType.CAULDRON_SIMMER : null;
+            case ModBuildings.BEEKEEPER_ID -> (isDaytime && !isRaining) ? AmbientBedType.BEES_BUZZ : null;
+            case ModBuildings.ENCHANTER_ID, ModBuildings.MYSTICAL_SITE_ID -> AmbientBedType.ARCANE_HUM;
+            default -> null;
+        };
+
+        if (expected == null) {
+            String reason = switch (id) {
+                case ModBuildings.COOK_ID -> isLateNight ? "late_night" : "low_occupancy";
+                case ModBuildings.SCHOOL_ID, ModBuildings.UNIVERSITY_ID, ModBuildings.LIBRARY_ID ->
+                        !isDaytime ? "time_window" : "low_occupancy";
+                case ModBuildings.BEEKEEPER_ID -> !isDaytime ? "time_window" : "weather";
+                default -> "no_active_worker";
+            };
+            return new BedInspectionInfo(false, null, 0.0f, 0.0f, reason);
+        }
+
+        if (AmbientColonyConfig.isSoundDisabled(expected.soundId())) {
+            return new BedInspectionInfo(false, expected.soundId().getPath(), 0.0f, 0.0f, "disabled");
+        }
+
+        Vec3 anchor = resolveSafeBuildingAnchor(level, ctx.building().getPosition(), expected.isCrowdBed());
+        double dist = anchor.distanceTo(player.getEyePosition());
+        double limit = Math.min(AmbientColonyConfig.GENERAL.maxScanRadius.get(), expected.attenuationDistance());
+        if (dist > limit) {
+            return new BedInspectionInfo(false, expected.soundId().getPath(), 0.0f, 0.0f, "out_of_range");
+        }
+        return new BedInspectionInfo(false, expected.soundId().getPath(), 0.0f, 0.0f, "slot_budget");
     }
 
     public boolean isOneShotSuppressedByActiveBed(BlockPos buildingId, ResourceLocation oneShotSoundId) {
@@ -502,6 +612,7 @@ public class AmbientBedController {
                         evaluated.building().category(),
                         evaluated.bedType(),
                         evaluated.anchorPos(),
+                        evaluated.building().buildingLevel(),
                         evaluated.preConfigVolume(),
                         evaluated.targetVolume(),
                         evaluated.priorityScore() + 0.5,
@@ -528,7 +639,7 @@ public class AmbientBedController {
                     activeIt.remove();
                     continue;
                 }
-                double updatedScore = computePriorityScore(liveDistance, 1, false, 1) + 0.5;
+                double updatedScore = computePriorityScore(liveDistance, 1, false, active.buildingLevel) + 0.5;
                 active.priorityScore = updatedScore;
                 handledActiveIds.add(id);
                 contenders.add(new ContenderSlot(
@@ -537,6 +648,7 @@ public class AmbientBedController {
                         active.category,
                         active.bedType,
                         active.anchorPos,
+                        active.buildingLevel,
                         active.preConfigVolume,
                         graceTarget,
                         updatedScore,
@@ -559,6 +671,7 @@ public class AmbientBedController {
                     evaluated.building().category(),
                     evaluated.bedType(),
                     evaluated.anchorPos(),
+                    evaluated.building().buildingLevel(),
                     evaluated.preConfigVolume(),
                     evaluated.targetVolume(),
                     evaluated.priorityScore(),
@@ -594,6 +707,7 @@ public class AmbientBedController {
             if (existing != null && existing.bedType == winner.bedType()) {
                 existing.profileId = winner.profileId();
                 existing.category = winner.category();
+                existing.buildingLevel = winner.buildingLevel();
                 existing.preConfigVolume = winner.preConfigVolume();
                 existing.priorityScore = winner.priorityScore();
                 if (existing.anchorPos.distanceToSqr(winner.anchorPos()) > 1.0e-4) {
@@ -641,6 +755,7 @@ public class AmbientBedController {
                                 winner.bedType(),
                                 instance,
                                 winner.anchorPos(),
+                                winner.buildingLevel(),
                                 winner.preConfigVolume(),
                                 winner.priorityScore()
                         )
@@ -677,6 +792,7 @@ public class AmbientBedController {
         boolean hasActiveWorkerInside = !requireActiveCitizen || building.activeAssignedInsideCount() > 0;
         boolean hasAssignedOrInside = !requireActiveCitizen || building.hasAssignedCitizens() || building.totalInsideOccupancy() > 0;
         int occ = building.awakeOccupancy();
+        int crowdOcc = requireActiveCitizen ? occ : Math.max(occ, 2);
 
         AmbientBedType bedType = null;
         float bedScalar = 1.0f;
@@ -688,26 +804,26 @@ public class AmbientBedController {
                         bedType = AmbientBedType.HEARTH_LOOP;
                         bedScalar = TAVERN_LATE_NIGHT_HEARTH_SCALE;
                     }
-                } else if (occ >= 2) {
+                } else if (crowdOcc >= 2) {
                     bedType = AmbientBedType.TAVERN_CHATTER;
-                    bedScalar = computeOccupancyScale(occ);
+                    bedScalar = computeOccupancyScale(crowdOcc);
                 } else if (occ == 1 || ((isEveningOrNight || isRaining) && hasAssignedOrInside)) {
                     bedType = AmbientBedType.HEARTH_LOOP;
                 }
             }
             case ModBuildings.COOK_ID -> {
-                if (!isLateNight && occ >= 2) {
+                if (!isLateNight && crowdOcc >= 2) {
                     bedType = AmbientBedType.TAVERN_CHATTER;
-                    bedScalar = computeOccupancyScale(occ);
+                    bedScalar = computeOccupancyScale(crowdOcc);
                 }
             }
             case ModBuildings.SCHOOL_ID, ModBuildings.UNIVERSITY_ID, ModBuildings.LIBRARY_ID -> {
-                if (isDaytime && occ >= 2) {
+                if (isDaytime && crowdOcc >= 2) {
                     bedType = AmbientBedType.STUDY_MURMUR;
-                    bedScalar = computeOccupancyScale(occ);
+                    bedScalar = computeOccupancyScale(crowdOcc);
                 }
             }
-            case ModBuildings.BLACKSMITH_ID, ModBuildings.SMELTERY_ID, ModBuildings.GLASSBLOWER_ID -> {
+            case ModBuildings.BLACKSMITH_ID, ModBuildings.SMELTERY_ID, ModBuildings.STONE_SMELTERY_ID, ModBuildings.GLASSBLOWER_ID -> {
                 if (hasActiveWorkerInside) {
                     bedType = AmbientBedType.FORGE_ROAR;
                     bedScalar = scaleWithLevel ? (0.75f + 0.05f * building.buildingLevel()) : 1.0f;

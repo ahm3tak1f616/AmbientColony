@@ -82,11 +82,19 @@ public final class AmbientColonyDebugHud {
                 maxVoices
         ));
         lines.add(director.getBedDebugSummary().formatSummaryLine());
+        String flags = "";
+        if (snapshot.raiding()) {
+            flags += " | RAID";
+        }
+        if (snapshot.lateNight()) {
+            flags += " | QUIET";
+        }
         lines.add(String.format(
                 Locale.ROOT,
-                "Time: %s | Weather: %s",
+                "Time: %s | Weather: %s%s",
                 timeWindow,
-                weather
+                weather,
+                flags
         ));
         int recentHeaderIndex = lines.size();
         lines.add("Recent Sounds:");

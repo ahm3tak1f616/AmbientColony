@@ -68,11 +68,28 @@ tasks.register('collectJars', Sync) {
 
 tasks.named('assemble') { dependsOn 'collectJars' }
 
+def descriptionKeys = [
+        'fml.menu.mods.info.description.ambientcolony',
+        'neoforge.screen.mods.info.description.ambientcolony',
+        'modmenu.descriptionTranslation.ambientcolony'
+]
+def supportedLocales = ['de_de', 'en_us', 'es_es', 'fr_fr', 'ja_jp', 'pt_br', 'ru_ru', 'tr_tr', 'zh_cn']
+
 tasks.register('verifyJars') {
     group = 'verification'
-    description = 'Checks both production jars contain the expected metadata, bytecode version, and all 125 sound assets.'
+    description = 'Checks both production jars contain the expected metadata, license, bytecode version, locales, and all 125 sound assets.'
     dependsOn 'collectJars'
     doLast {
+        if (mod_license != 'GPL-3.0-only') {
+            throw new GradleException("Expected mod_license=GPL-3.0-only, found ${mod_license}")
+        }
+        def modSoundIdsText = file('common/src/main/java/com/ahmetakif/ambientcolony/registry/ModSoundIds.java').getText('UTF-8')
+        def registeredSoundPaths = (modSoundIdsText =~ /register\("([^"]+)"\)/).collect { it[1] } as Set
+        if (registeredSoundPaths.size() != 63) {
+            throw new GradleException("Expected 63 registered sound paths in ModSoundIds, found ${registeredSoundPaths.size()}")
+        }
+        def countPlaceholders = { String text -> (text =~ /%s/).count }
+
         targets.each { name, target ->
             def artifact = layout.buildDirectory.file("libs/${mod_id}-${mod_version}-${target.suffix}.jar").get().asFile
             if (!artifact.isFile()) {
@@ -94,6 +111,9 @@ tasks.register('verifyJars') {
                         'com/ahmetakif/ambientcolony/tracker/ColonyAcousticTracker.class',
                         'com/ahmetakif/ambientcolony/tracker/ColonyEventTracker.class'
                 ]
+                supportedLocales.each { locale ->
+                    required.add("assets/ambientcolony/lang/${locale}.json")
+                }
                 required.each { entry ->
                     if (zip.getEntry(entry) == null) {
                         throw new GradleException("${artifact.name} is missing ${entry}")
@@ -110,14 +130,71 @@ tasks.register('verifyJars') {
                 if (!(metadata =~ /(?m)^version\s*=\s*"${java.util.regex.Pattern.quote(mod_version)}"\s*$/).find()) {
                     throw new GradleException("Wrong mod version in ${artifact.name}")
                 }
+                if (!(metadata =~ /(?m)^license\s*=\s*"${java.util.regex.Pattern.quote(mod_license)}"\s*$/).find()) {
+                    throw new GradleException("Wrong mod license in ${artifact.name}")
+                }
                 if (!metadata.contains('displayTest') || !metadata.contains('IGNORE_ALL_VERSION')) {
                     throw new GradleException("Client-only displayTest=IGNORE_ALL_VERSION missing in ${artifact.name}")
                 }
 
-                int oggCount = 0
+                def slurper = new groovy.json.JsonSlurper()
+                def enUs = zip.getInputStream(zip.getEntry('assets/ambientcolony/lang/en_us.json')).withCloseable {
+                    slurper.parseText(it.getText('UTF-8'))
+                }
+                def enKeys = enUs.keySet() as Set
+                if (descriptionKeys.any { enUs[it] != mod_description }) {
+                    throw new GradleException("en_us.json description aliases do not match mod_description in ${artifact.name}")
+                }
+                supportedLocales.each { locale ->
+                    def langEntry = zip.getEntry("assets/ambientcolony/lang/${locale}.json")
+                    def langMap = zip.getInputStream(langEntry).withCloseable { slurper.parseText(it.getText('UTF-8')) }
+                    def langKeys = langMap.keySet() as Set
+                    if (langKeys != enKeys) {
+                        def missing = enKeys - langKeys
+                        def extra = langKeys - enKeys
+                        throw new GradleException("Locale ${locale} key mismatch in ${artifact.name} (missing=${missing}, extra=${extra})")
+                    }
+                    def canonicalDesc = langMap[descriptionKeys.first()]
+                    if (!(canonicalDesc instanceof String) || canonicalDesc.isBlank() || descriptionKeys.any { langMap[it] != canonicalDesc }) {
+                        throw new GradleException("Inconsistent description aliases in ${locale}.json inside ${artifact.name}")
+                    }
+                    enUs.each { k, enVal ->
+                        def val = langMap[k]
+                        if (!(val instanceof String) || val.isBlank()) {
+                            throw new GradleException("Blank or non-string translation for ${k} in ${locale}.json inside ${artifact.name}")
+                        }
+                        if (countPlaceholders(val) != countPlaceholders(enVal as String)) {
+                            throw new GradleException("Placeholder mismatch for ${k} in ${locale}.json inside ${artifact.name}")
+                        }
+                    }
+                }
+
+                def soundsJson = zip.getInputStream(zip.getEntry('assets/ambientcolony/sounds.json')).withCloseable {
+                    slurper.parseText(it.getText('UTF-8'))
+                }
+                if ((soundsJson.keySet() as Set) != registeredSoundPaths) {
+                    throw new GradleException("sounds.json keys do not match ModSoundIds in ${artifact.name}")
+                }
+                def referencedOggs = [] as Set
+                soundsJson.each { soundKey, spec ->
+                    def subtitle = spec.subtitle
+                    if (!(subtitle instanceof String) || !enUs.containsKey(subtitle)) {
+                        throw new GradleException("Missing subtitle ${subtitle} for ${soundKey} in ${artifact.name}")
+                    }
+                    spec.sounds.each { s ->
+                        def path = s.name.replace('ambientcolony:', '')
+                        def oggEntry = "assets/ambientcolony/sounds/${path}.ogg"
+                        if (zip.getEntry(oggEntry) == null) {
+                            throw new GradleException("Missing sound asset ${oggEntry} referenced by ${soundKey} in ${artifact.name}")
+                        }
+                        referencedOggs.add(oggEntry)
+                    }
+                }
+
+                def oggEntries = [] as Set
                 zip.entries().each { entry ->
                     if (entry.name.startsWith('assets/ambientcolony/sounds/') && entry.name.endsWith('.ogg')) {
-                        oggCount++
+                        oggEntries.add(entry.name)
                     }
                     if (entry.name.endsWith('.class')) {
                         def major = zip.getInputStream(entry).withCloseable { stream ->
@@ -131,10 +208,13 @@ tasks.register('verifyJars') {
                         }
                     }
                 }
-                if (oggCount != 125) {
-                    throw new GradleException("Expected 125 .ogg files in ${artifact.name}, found ${oggCount}")
+                if (oggEntries.size() != 125) {
+                    throw new GradleException("Expected 125 .ogg files in ${artifact.name}, found ${oggEntries.size()}")
                 }
-                logger.lifecycle("Verified ${artifact.name} (${oggCount} .ogg files, bytecode major ${neo ? 65 : 61})")
+                if (oggEntries != referencedOggs) {
+                    throw new GradleException("Unreferenced .ogg files in ${artifact.name}: ${oggEntries - referencedOggs}")
+                }
+                logger.lifecycle("Verified ${artifact.name} (${oggEntries.size()} .ogg files, ${supportedLocales.size()} locales, license ${mod_license}, bytecode major ${neo ? 65 : 61})")
             }
         }
     }

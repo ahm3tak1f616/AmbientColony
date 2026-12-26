@@ -1,4 +1,7 @@
 {
+  "fml.menu.mods.info.description.ambientcolony": "Positional client-side soundscapes for MineColonies",
+  "neoforge.screen.mods.info.description.ambientcolony": "Positional client-side soundscapes for MineColonies",
+  "modmenu.descriptionTranslation.ambientcolony": "Positional client-side soundscapes for MineColonies",
   "ambientcolony.configuration.title": "AmbientColony Settings",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "Client Settings",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "AmbientColony Client Settings",

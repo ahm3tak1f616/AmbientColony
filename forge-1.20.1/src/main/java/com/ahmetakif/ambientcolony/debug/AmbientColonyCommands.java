@@ -50,6 +50,7 @@ public final class AmbientColonyCommands {
                                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
                                         .executes(AmbientColonyCommands::executeSetVolume)))
                         .then(Commands.literal("status").executes(AmbientColonyCommands::executeStatus))
+                        .then(Commands.literal("inspect").executes(AmbientColonyCommands::executeInspect))
                         .then(Commands.literal("hud").executes(AmbientColonyCommands::executeHud))
                         .then(Commands.literal("play")
                                 .then(Commands.argument("sound", ResourceLocationArgument.id())
@@ -121,9 +122,17 @@ public final class AmbientColonyCommands {
         int maxVoices = AmbientColonyConfig.GENERAL.maxConcurrentSounds.get();
         String colonyName = snapshot.activeColonyName() != null ? snapshot.activeColonyName() : "None";
 
-        context.getSource().sendSuccess(() -> Component.literal(String.format(
+        String statusFlags = "";
+        if (snapshot.raiding()) {
+            statusFlags += " [RAID]";
+        }
+        if (snapshot.lateNight()) {
+            statusFlags += " [QUIET]";
+        }
+
+        String mainStatus = String.format(
                 Locale.ROOT,
-                "[AmbientColony] Enabled=%s | Vol=%d%% | Pace=%.2fx | Colony=%s | Candidates=%d | Voices=%d/%d | Channel=%s",
+                "[AmbientColony] Enabled=%s | Vol=%d%% | Pace=%.2fx | Colony=%s | Candidates=%d | Voices=%d/%d | Channel=%s%s",
                 enabled,
                 volumePercent,
                 cooldownMultiplier,
@@ -131,8 +140,13 @@ public final class AmbientColonyCommands {
                 snapshot.candidateCount(),
                 activeVoices,
                 maxVoices,
-                channel.name()
-        )).withStyle(ChatFormatting.GREEN), false);
+                channel.name(),
+                statusFlags
+        );
+        context.getSource().sendSuccess(
+                () -> Component.literal(mainStatus).withStyle(ChatFormatting.GREEN),
+                false
+        );
 
         String bedSummaryLine = "  " + director.getBedDebugSummary().formatSummaryLine();
         context.getSource().sendSuccess(
@@ -160,6 +174,126 @@ public final class AmbientColonyCommands {
                     entry.tier().name(),
                     entry.distanceBlocks()
             )).withStyle(ChatFormatting.AQUA), false);
+        }
+        return 1;
+    }
+
+    private static int executeInspect(CommandContext<CommandSourceStack> context) {
+        AudioDirector director = AmbientColonyClient.getAudioDirector();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (director == null || minecraft.level == null || minecraft.player == null) {
+            context.getSource().sendFailure(Component.literal("Player or AudioDirector is unavailable."));
+            return 0;
+        }
+
+        AudioDirector.BuildingInspectionReport report = director.inspectNearestBuilding(minecraft.level, minecraft.player);
+        if (report == null) {
+            context.getSource().sendFailure(Component.literal("No built colony building found nearby."));
+            return 0;
+        }
+
+        String distLabel = report.insideBuilding()
+                ? String.format(Locale.ROOT, "inside (%.1fm)", report.distanceBlocks())
+                : String.format(Locale.ROOT, "%.1fm", report.distanceBlocks());
+        String mutedTag = report.buildingMuted() ? " [MUTED]" : "";
+        String profileInfo = report.category() != null
+                ? report.category() + "/" + report.anchorMode()
+                : "no profile";
+        String header = String.format(
+                Locale.ROOT,
+                "[AmbientColony] %s L%d (%s) | %s | %s%s",
+                report.buildingId(),
+                report.buildingLevel(),
+                report.colonyName(),
+                distLabel,
+                profileInfo,
+                mutedTag
+        );
+        context.getSource().sendSuccess(() -> Component.literal(header).withStyle(ChatFormatting.GREEN), false);
+
+        String moveState = report.anchorCitizenMoving() ? "moving" : "stationary";
+        String citizensLine = String.format(
+                Locale.ROOT,
+                "  Citizens: assigned=%d | inside=%d | awake=%d | working=%d | activeAssigned=%d (%s)",
+                report.assignedCount(),
+                report.totalInside(),
+                report.awakeInside(),
+                report.workingInside(),
+                report.activeAssignedInside(),
+                moveState
+        );
+        context.getSource().sendSuccess(() -> Component.literal(citizensLine).withStyle(ChatFormatting.GRAY), false);
+
+        String cooldownText = report.cooldownRemainingTicks() > 0
+                ? report.cooldownRemainingTicks() + "t"
+                : "ready";
+        String flags = "";
+        if (report.raiding()) {
+            flags += " [RAID]";
+        }
+        if (report.lateNight()) {
+            flags += " [QUIET]";
+        }
+        String playbackLine = String.format(
+                Locale.ROOT,
+                "  Playback: %s | cooldown=%s | %s | %s%s",
+                report.currentlyPlaying() ? "playing" : "idle",
+                cooldownText,
+                report.timeWindow(),
+                report.weather(),
+                flags
+        );
+        context.getSource().sendSuccess(() -> Component.literal(playbackLine).withStyle(ChatFormatting.GRAY), false);
+
+        var bed = report.bedInfo();
+        String bedLine;
+        if (bed.active()) {
+            bedLine = String.format(
+                    Locale.ROOT,
+                    "  Ambient loop: %s (vol=%.2f -> %.2f)",
+                    bed.soundPath(),
+                    bed.currentVolume(),
+                    bed.targetVolume()
+            );
+        } else if ("not_supported".equals(bed.inactiveReason())) {
+            bedLine = "  Ambient loop: none";
+        } else {
+            String target = bed.soundPath() != null ? bed.soundPath() + " " : "";
+            bedLine = String.format(
+                    Locale.ROOT,
+                    "  Ambient loop: %sinactive (%s)",
+                    target,
+                    bed.inactiveReason()
+            );
+        }
+        context.getSource().sendSuccess(() -> Component.literal(bedLine).withStyle(ChatFormatting.AQUA), false);
+
+        if (report.totalLayerCount() == 0) {
+            context.getSource().sendSuccess(() -> Component.literal("  One-shot layers: none").withStyle(ChatFormatting.GRAY), false);
+        } else if (report.skipReasons().isEmpty()) {
+            String layersLine = String.format(
+                    Locale.ROOT,
+                    "  One-shot layers: %d/%d eligible",
+                    report.eligibleLayerCount(),
+                    report.totalLayerCount()
+            );
+            context.getSource().sendSuccess(() -> Component.literal(layersLine).withStyle(ChatFormatting.AQUA), false);
+        } else {
+            StringBuilder reasons = new StringBuilder();
+            report.skipReasons().forEach((reason, count) -> {
+                if (reasons.length() > 0) {
+                    reasons.append(", ");
+                }
+                reasons.append(reason).append(':').append(count);
+            });
+            String layersLine = String.format(
+                    Locale.ROOT,
+                    "  One-shot layers: %d/%d eligible (gated: %s)",
+                    report.eligibleLayerCount(),
+                    report.totalLayerCount(),
+                    reasons
+            );
+            context.getSource().sendSuccess(() -> Component.literal(layersLine).withStyle(ChatFormatting.AQUA), false);
         }
         return 1;
     }

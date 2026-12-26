@@ -133,7 +133,7 @@ public class ColonyEventTracker {
         return switch (window) {
             case ANY -> true;
             case DAY_ONLY -> timeOfDay < EVENING_BELL_START_TICK;
-            case EVENING_AND_NIGHT -> timeOfDay >= EVENING_BELL_START_TICK;
+            case EVENING_AND_NIGHT -> timeOfDay >= EVENING_BELL_START_TICK && timeOfDay < NIGHT_END_TICK;
             case NIGHT_ONLY -> timeOfDay >= NIGHT_START_TICK && timeOfDay < NIGHT_END_TICK;
         };
     }
@@ -145,7 +145,7 @@ public class ColonyEventTracker {
 
     public boolean isLateNight(ClientLevel level) {
         long timeOfDay = Math.floorMod(level.getDayTime(), TICKS_PER_DAY);
-        return timeOfDay >= LATE_NIGHT_START_TICK && timeOfDay < NIGHT_END_TICK;
+        return timeOfDay >= LATE_NIGHT_START_TICK;
     }
 
     public float getTownBustleTimeScale(ClientLevel level) {
@@ -211,7 +211,7 @@ public class ColonyEventTracker {
         }
 
         if (enableRaidHorn && !wasRaiding && currentlyRaiding && canTriggerRaidHorn(gameTime)) {
-            ColonyEventTrigger hornTrigger = createRaidHornTrigger(colony, listenerPos);
+            ColonyEventTrigger hornTrigger = createRaidHornTrigger(level, colony, listenerPos);
             if (hornTrigger != null) {
                 lastRaidHornGameTime = gameTime;
                 if (triggered == null) {
@@ -324,7 +324,7 @@ public class ColonyEventTracker {
     }
 
     @Nullable
-    private ColonyEventTrigger createRaidHornTrigger(IColonyView colony, Vec3 listenerPos) {
+    private ColonyEventTrigger createRaidHornTrigger(ClientLevel level, IColonyView colony, Vec3 listenerPos) {
         IBuildingView bestDefenseBuilding = null;
         double bestDefenseDistSq = Double.MAX_VALUE;
 
@@ -335,7 +335,8 @@ public class ColonyEventTracker {
             String key = BuildingProfileRegistry.extractRegistryKey(building);
             if (ModBuildings.GUARD_TOWER_ID.equals(key)
                     || ModBuildings.BARRACKS_TOWER_ID.equals(key)
-                    || ModBuildings.BARRACKS_ID.equals(key)) {
+                    || ModBuildings.BARRACKS_ID.equals(key)
+                    || ModBuildings.GATE_HOUSE_ID.equals(key)) {
                 double distSq = building.getPosition().distToCenterSqr(listenerPos);
                 if (distSq < bestDefenseDistSq) {
                     bestDefenseDistSq = distSq;
@@ -363,7 +364,7 @@ public class ColonyEventTracker {
             }
         }
 
-        Vec3 anchorPos = Vec3.atCenterOf(anchorId);
+        Vec3 anchorPos = resolveBelfryAnchor(level, anchorId);
         if (isOutsideColonyWideRange(anchorPos, listenerPos)) {
             return null;
         }
@@ -379,8 +380,8 @@ public class ColonyEventTracker {
         return lastRaidHornGameTime == Long.MIN_VALUE || (gameTime - lastRaidHornGameTime) >= RAID_HORN_COOLDOWN_TICKS;
     }
 
-    private static boolean isOutsideColonyWideRange(Vec3 anchorPos, Vec3 listenerPos) {
-        double maxDistance = PropagationTier.COLONY_WIDE.getAttenuationDistance() * 1.15;
+    public static boolean isOutsideColonyWideRange(Vec3 anchorPos, Vec3 listenerPos) {
+        double maxDistance = PropagationTier.COLONY_WIDE.getAttenuationDistance();
         return anchorPos.distanceToSqr(listenerPos) > maxDistance * maxDistance;
     }
 

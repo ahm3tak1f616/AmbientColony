@@ -44,8 +44,8 @@ Choose the jar that matches **both** your Minecraft version and loader:
 | <strong>1.21.1</strong> | NeoForge 21.1.268+ | 21   | <code>-1.21.1-neoforge.jar</code> | Available |
 | <strong>1.20.1</strong> | Forge 47.3.0+      | 17   | <code>-1.20.1-forge.jar</code>    | Available |
 
-1.  Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies**.
-2.  Drop the matching JAR (e.g., `ambientcolony-1.1.1-1.21.1-neoforge.jar` or `ambientcolony-1.1.1-1.20.1-forge.jar`) into your client's `mods/` folder.
+1.  Install **NeoForge 21.1.268+** (Minecraft **1.21.1**) or **Forge 47.3.0+** (Minecraft **1.20.1**) and **MineColonies 1.1.0+**.
+2.  Drop the matching JAR (e.g., `ambientcolony-1.2.0-1.21.1-neoforge.jar` or `ambientcolony-1.2.0-1.20.1-forge.jar`) into your client's `mods/` folder.
 3.  Launch the game and walk through your colony.
 
 **Playing on a multiplayer server?** AmbientColony is **strictly client-side** (`Dist.CLIENT` / `displayTest="IGNORE_ALL_VERSION"`). The server does not need AmbientColony installed, and if a modpack drops the JAR onto a dedicated server by mistake, the loader cleanly skips initializing client systems with zero server impact.
@@ -65,8 +65,9 @@ All commands run strictly on the client:
 
 *   `/ambientcolony toggle` — Enable or disable AmbientColony and immediately stop active voices.
 *   `/ambientcolony volume [value]` — Show or set `masterVolume` (`0.0`–`2.0`, e.g., `0.85`).
-*   `/ambientcolony status` — Print active colony, candidate count, active voice and loop/town ambience summary (`Loops: ... | Town: ...`), mixer channel, and pacing.
-*   `/ambientcolony hud` — Toggle the compact top-left diagnostic HUD overlay (persisted in `showDebugHud`).
+*   `/ambientcolony status` — Print active colony, candidate count, active voice and loop/town ambience summary (`Loops: ... | Town: ...`), mixer channel, pacing, and `[RAID]` / `[QUIET]` flags.
+*   `/ambientcolony inspect` — Inspect the building you are standing in (or the nearest built colony building) to see occupancy, movement state, cooldown, ambient loop status, and why any one-shot layers are gated.
+*   `/ambientcolony hud` — Toggle the compact top-left diagnostic HUD overlay (persisted in `showDebugHud`, with `RAID` / `QUIET` indicators).
 *   `/ambientcolony play <sound_path>` — Audition any of the 63 registered sound events with tab-completion (e.g., `/ambientcolony play craft/anvil_hit_light`).
 
 ## Modpack & Resource Pack Customization

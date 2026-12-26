@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.2.0] — 2026-12-26
+
+### Added
+
+- **`/ambientcolony inspect` Command:** Reports the nearest built colony building (or the one you are standing inside) with its level, distance, anchor mode, citizen counts, movement state, cooldown, active ambient loop, and exact reasons any one-shot layers are currently gated.
+- **9-Language Localization & Mod-Menu Descriptions:** Added idiomatic translations for Turkish (`tr_tr`), German (`de_de`), Spanish (`es_es`), French (`fr_fr`), Japanese (`ja_jp`), Brazilian Portuguese (`pt_br`), Russian (`ru_ru`), and Simplified Chinese (`zh_cn`), plus matching mod-menu description entries across all nine locales.
+- **Status Flags:** Added `[RAID]` and `[QUIET]` indicators to `/ambientcolony status` and the compact debug HUD overlay.
+- **Stone Smeltery Forge Loop:** Added `bed/forge_roar_bed` support for `stonesmeltery`, matching `blacksmith`, `smeltery`, and `glassblower`.
+
+### Changed
+
+- **Reproducible Builds & Stronger Verification:** Standardized `mod_license` to `GPL-3.0-only`, enabled reproducible archive ordering with stripped timestamps on both loaders, removed `Implementation-Timestamp` from the Forge manifest, and expanded `verifyJars` to check license metadata, all nine locales (keys, non-blank strings, `%s` placeholders, and description aliases), `ModSoundIds` ↔ `sounds.json` parity, subtitles, and `.ogg` asset references.
+- **Open-Air Raid Horns:** Included `gatehouse` in raid horn anchor selection and placed raid horn anchors in open sky above the roof via `resolveBelfryAnchor` for clean outdoor Sound Physics propagation.
+- **Disabled-Mode Efficiency:** Avoided repeated `stopAllSounds()` calls and snapshot allocations on every client tick while `enabled = false`.
+
+### Fixed
+
+- **Dawn Quiet-Hours Gap (`23000–23999`):** Extended late-night quiet hours up to the morning bell and clamped `EVENING_AND_NIGHT` to `12000–22999`, preventing tavern and cookhouse crowd audio from bursting on for 50 seconds right before dawn.
+- **Colony-Wide Event Range Alignment:** Matched `isOutsideColonyWideRange` and pending bell toll checks to the `96`-block `COLONY_WIDE` attenuation distance instead of `1.15x` (`110.4` blocks), preventing silent event playback from consuming cooldowns.
+- **`requireActiveCitizen = false` Ambient Loops:** Allowed crowd ambient loops (`tavern`, `cook`, `school`, `university`, `library`) to play when `requireActiveCitizen` is disabled, matching one-shot behavior.
+- **Grace-Period Priority Stability:** Preserved each active bed's real `buildingLevel` during the 3-second ineligibility grace window instead of falling back to level `1`.
+- **Muted Filters Search Focus:** Updated only candidate row buttons while typing or paging in `Browse Buildings` / `Browse Sounds`, keeping focus and cursor position in the search box.
+- **Config Screen Overflow at High GUI Scale:** Clamped the config panel height to the viewport and added scrollable rows with a scrollbar when tabs exceed available screen height.
+
 ## [1.1.1] — 2026-12-02
 
 ### Added
