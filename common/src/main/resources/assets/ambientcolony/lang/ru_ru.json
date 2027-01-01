@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "Позиционные клиентские звуковые пейзажи для MineColonies",
-  "neoforge.screen.mods.info.description.ambientcolony": "Позиционные клиентские звуковые пейзажи для MineColonies",
-  "modmenu.descriptionTranslation.ambientcolony": "Позиционные клиентские звуковые пейзажи для MineColonies",
+  "fml.menu.mods.info.description.ambientcolony": "Оживите свою колонию звуками: в мастерских стучат молотки за работой жителей, на закате оживают таверны, а ратуши звонят в колокола. Настраивайте громкость, ритм и фильтры для 52 зданий MineColonies — полностью на стороне клиента и без нагрузки на сервер.",
+  "neoforge.screen.mods.info.description.ambientcolony": "Оживите свою колонию звуками: в мастерских стучат молотки за работой жителей, на закате оживают таверны, а ратуши звонят в колокола. Настраивайте громкость, ритм и фильтры для 52 зданий MineColonies — полностью на стороне клиента и без нагрузки на сервер.",
+  "modmenu.descriptionTranslation.ambientcolony": "Оживите свою колонию звуками: в мастерских стучат молотки за работой жителей, на закате оживают таверны, а ратуши звонят в колокола. Настраивайте громкость, ритм и фильтры для 52 зданий MineColonies — полностью на стороне клиента и без нагрузки на сервер.",
   "ambientcolony.configuration.title": "Настройки AmbientColony",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "Настройки клиента",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "Настройки клиента AmbientColony",

@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "MineColonies için konumsal, istemci taraflı ses atmosferi",
-  "neoforge.screen.mods.info.description.ambientcolony": "MineColonies için konumsal, istemci taraflı ses atmosferi",
-  "modmenu.descriptionTranslation.ambientcolony": "MineColonies için konumsal, istemci taraflı ses atmosferi",
+  "fml.menu.mods.info.description.ambientcolony": "Koloniniz seslerle canlansın: vatandaşlar çalışırken atölyeler yankılanır, akşamüstü hanlar hareketlenir ve Belediye Binaları çan çalar. 52 MineColonies binasında ses düzeylerini, tempoyu ve filtreleri özelleştirin; sunucuya sıfır yükle tamamen istemci taraflı.",
+  "neoforge.screen.mods.info.description.ambientcolony": "Koloniniz seslerle canlansın: vatandaşlar çalışırken atölyeler yankılanır, akşamüstü hanlar hareketlenir ve Belediye Binaları çan çalar. 52 MineColonies binasında ses düzeylerini, tempoyu ve filtreleri özelleştirin; sunucuya sıfır yükle tamamen istemci taraflı.",
+  "modmenu.descriptionTranslation.ambientcolony": "Koloniniz seslerle canlansın: vatandaşlar çalışırken atölyeler yankılanır, akşamüstü hanlar hareketlenir ve Belediye Binaları çan çalar. 52 MineColonies binasında ses düzeylerini, tempoyu ve filtreleri özelleştirin; sunucuya sıfır yükle tamamen istemci taraflı.",
   "ambientcolony.configuration.title": "AmbientColony Ayarları",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "İstemci Ayarları",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "AmbientColony İstemci Ayarları",

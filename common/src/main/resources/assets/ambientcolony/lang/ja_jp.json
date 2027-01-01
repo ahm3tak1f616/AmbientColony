@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "MineColonies向けの立体音響・クライアント側環境音モッド",
-  "neoforge.screen.mods.info.description.ambientcolony": "MineColonies向けの立体音響・クライアント側環境音モッド",
-  "modmenu.descriptionTranslation.ambientcolony": "MineColonies向けの立体音響・クライアント側環境音モッド",
+  "fml.menu.mods.info.description.ambientcolony": "音でコロニーに命を吹き込もう：市民が働く工房に槌音が響き、夕暮れには酒場が賑わい、タウンホールが鐘を鳴らします。52のMineColonies建築物で音量・間隔・フィルターを自由に設定でき、完全クライアント側動作でサーバー負荷ゼロです。",
+  "neoforge.screen.mods.info.description.ambientcolony": "音でコロニーに命を吹き込もう：市民が働く工房に槌音が響き、夕暮れには酒場が賑わい、タウンホールが鐘を鳴らします。52のMineColonies建築物で音量・間隔・フィルターを自由に設定でき、完全クライアント側動作でサーバー負荷ゼロです。",
+  "modmenu.descriptionTranslation.ambientcolony": "音でコロニーに命を吹き込もう：市民が働く工房に槌音が響き、夕暮れには酒場が賑わい、タウンホールが鐘を鳴らします。52のMineColonies建築物で音量・間隔・フィルターを自由に設定でき、完全クライアント側動作でサーバー負荷ゼロです。",
   "ambientcolony.configuration.title": "AmbientColony 設定",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "クライアント設定",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "AmbientColony クライアント設定",

@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "Räumliche, clientseitige Klangkulissen für MineColonies",
-  "neoforge.screen.mods.info.description.ambientcolony": "Räumliche, clientseitige Klangkulissen für MineColonies",
-  "modmenu.descriptionTranslation.ambientcolony": "Räumliche, clientseitige Klangkulissen für MineColonies",
+  "fml.menu.mods.info.description.ambientcolony": "Lass deine Kolonie mit Klang lebendig werden: Werkstätten hämmern, während Bürger arbeiten, Tavernen beleben sich in der Dämmerung und Rathäuser läuten die Glocken. Passe Lautstärke, Tempo und Filter für 52 MineColonies-Gebäude an – rein clientseitig ohne Serverlast.",
+  "neoforge.screen.mods.info.description.ambientcolony": "Lass deine Kolonie mit Klang lebendig werden: Werkstätten hämmern, während Bürger arbeiten, Tavernen beleben sich in der Dämmerung und Rathäuser läuten die Glocken. Passe Lautstärke, Tempo und Filter für 52 MineColonies-Gebäude an – rein clientseitig ohne Serverlast.",
+  "modmenu.descriptionTranslation.ambientcolony": "Lass deine Kolonie mit Klang lebendig werden: Werkstätten hämmern, während Bürger arbeiten, Tavernen beleben sich in der Dämmerung und Rathäuser läuten die Glocken. Passe Lautstärke, Tempo und Filter für 52 MineColonies-Gebäude an – rein clientseitig ohne Serverlast.",
   "ambientcolony.configuration.title": "AmbientColony-Einstellungen",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "Client-Einstellungen",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "AmbientColony-Client-Einstellungen",

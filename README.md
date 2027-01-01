@@ -2,7 +2,7 @@
 
 ![Warm-lit timber-framed colony workshops radiate acoustic waves across a twilight island on a deep indigo background.](https://raw.githubusercontent.com/ahm3tak1f616/AmbientColony/main/docs/assets/ambientcolony-banner.png)
 
-Positional client-side soundscapes for MineColonies settlements: workshops hammer and saw while citizens craft, taverns warm up after dusk, Town Halls ring morning and evening bells, and guard towers sound a horn when raids begin — with zero server overhead.
+Let your colony come alive with sound: workshops hammer as citizens craft, taverns warm up at dusk, and Town Halls ring the bells. Customize volumes, pacing, and filters for 52 MineColonies buildings, client-side with zero server overhead.
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/ambientcolony) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/ambientcolony) [![DevStand](https://www.devstand.com/xenotokens/badge.svg)](https://www.devstand.com/ambientcolony) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/AmbientColony/releases)
 
@@ -15,22 +15,22 @@ Positional client-side soundscapes for MineColonies settlements: workshops hamme
 <table>
 <tr>
 <td width="50%" valign="top">
-<h3>🔨 Citizen-gated workshop audio</h3>
-Covers <strong>52 functional MineColonies buildings</strong> across <strong>63 sound events</strong> and <strong>125 CC0 mono sounds</strong>. One-shot foley only plays when citizens are actually present and working — stationary worksite foley stops while builders or miners are walking in transit, and couriers emit crate foley on the move.
+<h3>🔨 Workshops that sound alive</h3>
+Covers <strong>52 functional MineColonies buildings</strong> across <strong>63 sound events</strong> and <strong>125 CC0 mono sounds</strong>. Foley only plays when citizens are present and actively working — worksite audio pauses in transit, while couriers emit crate foley on the move.
 </td>
 <td width="50%" valign="top">
-<h3>🌊 Continuous ambient loops &amp; town bustle</h3>
-<strong>8 seamless 12s ambient loops</strong> layer warmth beneath one-shots — occupancy-scaled tavern and study murmurs, crackling hearths, roaring forges, simmering cauldrons, buzzing apiaries, arcane hums, late-night quiet hours, and progressive colony-wide town ambience with local density gating and indoor muffling.
+<h3>🌊 Warm loops &amp; living town bustle</h3>
+<strong>8 seamless 12-second ambient loops</strong> layer warmth beneath one-shots, from crackling hearths and roaring forges to occupancy-scaled tavern murmurs. Late-night quiet hours, density gating, and indoor muffling keep town ambience natural.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <h3>🔔 Belfry bells &amp; raid readiness</h3>
-Town Halls ring multi-toll morning (2 chimes) and evening (3 chimes) bells from an open-air belfry anchor above the roof, and guard buildings blow a raid horn when attacks begin. During raids, military buildings stay active with a <strong>0.65x tempo boost</strong> while civilian loops and workers shelter quietly.
+Town Halls ring morning (2 chimes) and evening (3 chimes) bells from an open-air belfry above the roof, and guard towers sound a horn when raids begin. During raids, military buildings stay active at a <strong>0.65x tempo boost</strong> while civilians shelter quietly.
 </td>
 <td valign="top">
 <h3>🎧 Built for modded audio</h3>
-Every sound is pre-processed to <strong>44.1 kHz mono</strong> with explicit <code>attenuation_distance</code> tiers (<code>12</code>, <code>24</code>, <code>36</code>, <code>96</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb, uses <code>"stream": false</code> for zero streaming-channel contention, and fades smoothly without pausing/unpausing snaps.
+Every sound is mastered in <strong>44.1 kHz mono</strong> with distance tiers (<code>12</code>–<code>96</code> blocks) for <strong>Sound Physics</strong> occlusion and reverb. Non-streaming playback prevents channel contention and fades smoothly without clicks or snaps.
 </td>
 </tr>
 </table>

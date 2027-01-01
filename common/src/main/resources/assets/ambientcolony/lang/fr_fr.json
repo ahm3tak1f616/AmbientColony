@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "Ambiances sonores spatialisées côté client pour MineColonies",
-  "neoforge.screen.mods.info.description.ambientcolony": "Ambiances sonores spatialisées côté client pour MineColonies",
-  "modmenu.descriptionTranslation.ambientcolony": "Ambiances sonores spatialisées côté client pour MineColonies",
+  "fml.menu.mods.info.description.ambientcolony": "Donnez vie à votre colonie par le son : les ateliers résonnent pendant que les citoyens travaillent, les tavernes s'animent au crépuscule et les mairies sonnent les cloches. Personnalisez volumes, rythme et filtres sur 52 bâtiments MineColonies, uniquement côté client et sans charge serveur.",
+  "neoforge.screen.mods.info.description.ambientcolony": "Donnez vie à votre colonie par le son : les ateliers résonnent pendant que les citoyens travaillent, les tavernes s'animent au crépuscule et les mairies sonnent les cloches. Personnalisez volumes, rythme et filtres sur 52 bâtiments MineColonies, uniquement côté client et sans charge serveur.",
+  "modmenu.descriptionTranslation.ambientcolony": "Donnez vie à votre colonie par le son : les ateliers résonnent pendant que les citoyens travaillent, les tavernes s'animent au crépuscule et les mairies sonnent les cloches. Personnalisez volumes, rythme et filtres sur 52 bâtiments MineColonies, uniquement côté client et sans charge serveur.",
   "ambientcolony.configuration.title": "Paramètres d'AmbientColony",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "Paramètres client",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "Paramètres client d'AmbientColony",

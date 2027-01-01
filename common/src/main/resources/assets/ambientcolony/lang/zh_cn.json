@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "适用于 MineColonies 的客户端 3D 定位声景",
-  "neoforge.screen.mods.info.description.ambientcolony": "适用于 MineColonies 的客户端 3D 定位声景",
-  "modmenu.descriptionTranslation.ambientcolony": "适用于 MineColonies 的客户端 3D 定位声景",
+  "fml.menu.mods.info.description.ambientcolony": "用声音让你的殖民地鲜活起来：市民劳作时工坊敲打声此起彼伏，黄昏时酒馆热闹起来，市政厅敲响钟声。可自定义 52 座 MineColonies 建筑的音量、节奏与过滤规则，纯客户端运行，零服务器开销。",
+  "neoforge.screen.mods.info.description.ambientcolony": "用声音让你的殖民地鲜活起来：市民劳作时工坊敲打声此起彼伏，黄昏时酒馆热闹起来，市政厅敲响钟声。可自定义 52 座 MineColonies 建筑的音量、节奏与过滤规则，纯客户端运行，零服务器开销。",
+  "modmenu.descriptionTranslation.ambientcolony": "用声音让你的殖民地鲜活起来：市民劳作时工坊敲打声此起彼伏，黄昏时酒馆热闹起来，市政厅敲响钟声。可自定义 52 座 MineColonies 建筑的音量、节奏与过滤规则，纯客户端运行，零服务器开销。",
   "ambientcolony.configuration.title": "AmbientColony 设置",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "客户端设置",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "AmbientColony 客户端设置",

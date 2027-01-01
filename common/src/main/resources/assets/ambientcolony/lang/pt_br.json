@@ -1,7 +1,7 @@
 {
-  "fml.menu.mods.info.description.ambientcolony": "Paisagens sonoras posicionais no cliente para MineColonies",
-  "neoforge.screen.mods.info.description.ambientcolony": "Paisagens sonoras posicionais no cliente para MineColonies",
-  "modmenu.descriptionTranslation.ambientcolony": "Paisagens sonoras posicionais no cliente para MineColonies",
+  "fml.menu.mods.info.description.ambientcolony": "Dê vida à sua colônia com som: oficinas martelam enquanto os cidadãos trabalham, tavernas se animam ao anoitecer e prefeituras tocam os sinos. Personalize volumes, ritmo e filtros em 52 construções do MineColonies, totalmente no cliente e sem impacto no servidor.",
+  "neoforge.screen.mods.info.description.ambientcolony": "Dê vida à sua colônia com som: oficinas martelam enquanto os cidadãos trabalham, tavernas se animam ao anoitecer e prefeituras tocam os sinos. Personalize volumes, ritmo e filtros em 52 construções do MineColonies, totalmente no cliente e sem impacto no servidor.",
+  "modmenu.descriptionTranslation.ambientcolony": "Dê vida à sua colônia com som: oficinas martelam enquanto os cidadãos trabalham, tavernas se animam ao anoitecer e prefeituras tocam os sinos. Personalize volumes, ritmo e filtros em 52 construções do MineColonies, totalmente no cliente e sem impacto no servidor.",
   "ambientcolony.configuration.title": "Configurações do AmbientColony",
   "ambientcolony.configuration.section.ambientcolony.client.toml": "Configurações do Cliente",
   "ambientcolony.configuration.section.ambientcolony.client.toml.title": "Configurações do Cliente do AmbientColony",
