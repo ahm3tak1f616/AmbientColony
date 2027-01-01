@@ -4,7 +4,7 @@
 
 Let your colony come alive with sound: workshops hammer as citizens craft, taverns warm up at dusk, and Town Halls ring the bells. Customize volumes, pacing, and filters for 52 MineColonies buildings, client-side with zero server overhead.
 
-[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/ambientcolony) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/ambientcolony) [![DevStand](https://www.devstand.com/xenotokens/badge.svg)](https://www.devstand.com/ambientcolony) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/AmbientColony/releases)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/ambientcolony) [![Modrinth](https://img.shields.io/badge/Modrinth-Download-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white)](https://modrinth.com/mod/ambientcolony) [![GitHub Releases](https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ahm3tak1f616/AmbientColony/releases)
 
 [Install](#install) · [Settings](#settings) · [Commands](#commands) · [Compatibility](#compatibility)
 
